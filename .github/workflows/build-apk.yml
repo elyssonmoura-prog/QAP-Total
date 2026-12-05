@@ -22,17 +22,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Install Android SDK & Capacitor
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+
+      - name: Install Android Packages & Capacitor
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Sentinela Cam" "com.sentinelacam.app" --web-dir www
-          if [ ! -f android/app/src/main/java/com/sentinelacam/app/MainActivity.java ]; then
-            npx cap add android
-          fi
+          npx cap init "Sentinela Cam" "com.sentinelacam.app" --web-dir www --force
           npx cap sync android
+          chmod +x android/gradlew
 
       - name: Build Debug APK
         run: cd android && ./gradlew assembleDebug
