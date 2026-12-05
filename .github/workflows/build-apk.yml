@@ -26,27 +26,35 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          mkdir -p www
+          if [ -f index.html ]; then
+            cp index.html www/index.html
+          fi
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          rm -f capacitor.config.json capacitor.config.ts
+          rm -rf android capacitor.config.json capacitor.config.ts
           npx cap init "Sentinela Cam" "com.sentinelacam.app" --web-dir www
+          npx cap add android
+          python3 -c '
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if manifest.exists():
+              text = manifest.read_text(encoding="utf-8")
+              perms = [
+                  "<uses-permission android:name=\"android.permission.CAMERA\" />",
+                  "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
+                  "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\" />",
+                  "<uses-feature android:name=\"android.hardware.camera\" android:required=\"false\" />",
+              ]
+              for p in perms:
+                  if p not in text:
+                      text = text.replace("<application", p + "\n    <application", 1)
+              manifest.write_text(text, encoding="utf-8")
+          '
           npx cap sync android
 
       - name: Build Debug APK
-        run: |
-          cd android
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug
-          else
-            gradle wrapper --gradle-version 8.7 || true
-            if [ -f ./gradlew ]; then
-              chmod +x ./gradlew
-              ./gradlew assembleDebug
-            else
-              gradle assembleDebug
-            fi
-          fi
+        run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
