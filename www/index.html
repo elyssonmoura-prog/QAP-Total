@@ -3,167 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sentinela Cam v1.1</title>
+  <meta name="theme-color" content="#090d16" />
+  <title>Sentinela Cam v1.0 - Sensor de Movimento</title>
   <style>
     :root {
-      --bg: #070b12;
-      --panel: #0e1522;
-      --panel-2: #131c2e;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #e5edf8;
-      --muted: #8fa1bc;
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-2: #192234;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
       --accent: #38bdf8;
+      --danger: #ef4444;
+      --danger-dark: #991b1b;
       --ok: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.09);
     }
 
     * {
       box-sizing: border-box;
-      user-select: none;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #111c30 0%, var(--bg) 65%);
+      padding: 0;
+      background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      justify-content: center;
-      padding: 14px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
     }
 
     .app {
-      width: 100%;
-      max-width: 520px;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .card {
-      background: linear-gradient(180deg, rgba(19, 28, 46, 0.92), rgba(11, 17, 29, 0.96));
+    .topbar {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 12px 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 0.98rem;
-      letter-spacing: 0.04em;
-    }
-
-    .badge {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 999px;
+      font-size: 1rem;
       font-weight: 700;
-    }
-
-    .status-row {
+      letter-spacing: 0.4px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 5px;
-      font-size: 0.82rem;
-      color: var(--muted);
+      gap: 6px;
+    }
+
+    .version-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 6px;
+      border-radius: 999px;
     }
 
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 10px var(--ok);
-      flex-shrink: 0;
+      background: var(--muted);
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.18);
+      transition: all 0.2s ease;
     }
 
     .dot.armed {
-      background: var(--warn);
-      box-shadow: 0 0 12px var(--warn);
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
     }
 
-    .dot.alert {
+    .dot.alarm {
       background: var(--danger);
-      box-shadow: 0 0 14px var(--danger);
+      box-shadow: 0 0 16px var(--danger);
+      animation: pulseDot 0.45s infinite alternate;
     }
 
-    .header-actions {
+    @keyframes pulseDot {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.25); }
+    }
+
+    .status-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
       display: flex;
-      align-items: center;
       gap: 8px;
+      align-items: center;
     }
 
     button {
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      border-radius: 12px;
-      font-weight: 700;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
     button:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
-    .btn-sm {
-      padding: 9px 12px;
-      font-size: 0.78rem;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      line-height: 1.1;
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
-    .btn-icon {
-      width: 42px;
-      height: 42px;
-      font-size: 1.05rem;
-      display: grid;
-      place-items: center;
+    button.active-test {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--warn);
+      color: #fde68a;
     }
 
-    .viewport-wrap {
+    .viewport-card {
       position: relative;
-      border-radius: 14px;
-      overflow: hidden;
       background: #05080f;
-      aspect-ratio: 4 / 3;
       border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      width: 100%;
       touch-action: none;
     }
 
-    video, canvas.overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .viewport-card.alarm-flash {
+      border-color: var(--danger);
+      animation: flashBorder 0.35s infinite alternate;
+    }
+
+    @keyframes flashBorder {
+      from { box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.45); }
+      to { box-shadow: inset 0 0 28px 6px rgba(239, 68, 68, 0.85); }
     }
 
     video {
-      transform-origin: center center;
+      display: none;
+    }
+
+    canvas#viewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      cursor: crosshair;
     }
 
     .hud-top {
@@ -173,640 +189,1026 @@
       right: 10px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       pointer-events: none;
+      gap: 8px;
       z-index: 3;
     }
 
-    .hud-pill {
-      background: rgba(7, 11, 18, 0.78);
+    .badge {
+      background: rgba(9, 13, 22, 0.72);
       backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.72);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .countdown-overlay.visible {
+      display: flex;
+    }
+
+    .countdown-num {
+      font-size: 4rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .countdown-label {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .alarm-banner {
+      position: absolute;
+      inset: 0;
+      background: rgba(153, 27, 27, 0.78);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 6;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .alarm-banner.visible {
+      display: flex;
+    }
+
+    .alarm-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .btn-silence {
+      background: #ffffff;
+      color: #7f1d1d;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: 14px 24px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .permission-box {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      z-index: 4;
+    }
+
+    .permission-box.visible {
+      display: flex;
+    }
+
+    .permission-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 360px;
+      line-height: 1.4;
+    }
+
+    .meter-card, .controls-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .meter-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
-    .meter-val {
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .meter-track {
-      height: 8px;
+    .meter-bar {
+      height: 12px;
+      background: #080c14;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border);
     }
 
     .meter-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      background: linear-gradient(90deg, var(--ok), var(--warn), var(--danger));
       transition: width 0.08s linear;
     }
 
-    .controls {
+    .threshold-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 6px #fff;
+      z-index: 2;
+    }
+
+    .control-row {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 6px;
     }
 
-    .field-label {
+    .control-label {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .control-sub {
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
     }
 
-    .field-label span.val {
-      color: var(--text);
-    }
-
-    select {
+    select.alarm-select {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: #0b111d;
+      background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 0.88rem;
-      font-weight: 700;
+      font-weight: 600;
       outline: none;
     }
 
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
+      height: 24px;
       cursor: pointer;
     }
 
-    .scale-hints {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .action-grid {
+    .main-actions {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1fr auto;
       gap: 10px;
-      margin-top: 2px;
     }
 
     .btn-arm {
-      background: linear-gradient(180deg, #22c55e, #16a34a);
-      color: #041309;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      background: var(--ok);
+      color: #052e16;
       border: none;
-      padding: 13px 14px;
-      font-size: 0.84rem;
-      letter-spacing: 0.03em;
-      line-height: 1.2;
+      border-radius: 12px;
     }
 
     .btn-arm.armed {
-      background: linear-gradient(180deg, #f59e0b, #d97706);
-      color: #160d01;
-    }
-
-    .btn-arm.alerting {
-      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      background: var(--danger);
       color: #ffffff;
-      animation: pulse 0.55s infinite alternate;
     }
 
-    @keyframes pulse {
-      from { filter: brightness(1); }
-      to { filter: brightness(1.22); }
-    }
-
-    .btn-center {
-      padding: 13px 12px;
-      font-size: 0.84rem;
+    .btn-reset-focus {
+      padding: 14px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="card header">
-      <div>
-        <div class="brand-title">
-          <span>SENTINELA CAM</span>
-          <span class="badge">v1.1</span>
-        </div>
-        <div class="status-row">
-          <span id="statusDot" class="dot"></span>
-          <span id="statusText">Arraste a área na tela p/ posicionar o sensor</span>
+    <header class="topbar">
+      <div class="brand">
+        <span id="statusDot" class="dot"></span>
+        <div>
+          <div class="brand-title">SENTINELA CAM <span class="version-badge">v1.0</span></div>
+          <div id="statusText" class="status-sub">Pronto • Toque na tela p/ focar</div>
         </div>
       </div>
-      <div class="header-actions">
-        <button id="testSoundBtn" class="btn-sm" type="button">
-          <span>🔊 Testar</span>
-          <span>Som</span>
-        </button>
-        <button id="switchCamBtn" class="btn-icon" type="button" title="Trocar câmera">🔄</button>
+      <div class="top-actions">
+        <button id="testSoundBtn" type="button" title="Testar ou parar o som do alarme">🔊 Testar Som</button>
+        <button id="switchCamBtn" type="button" title="Alternar câmera">🔄</button>
+      </div>
+    </header>
+
+    <div id="viewportCard" class="viewport-card">
+      <div class="hud-top">
+        <span id="zoomBadge" class="badge">ZOOM 1.0x</span>
+        <span id="targetBadge" class="badge">ALVO: 50%, 50%</span>
+      </div>
+
+      <video id="video" playsinline autoplay muted></video>
+      <canvas id="viewCanvas"></canvas>
+
+      <div id="countdownOverlay" class="countdown-overlay">
+        <div id="countdownNum" class="countdown-num">5</div>
+        <div class="countdown-label">Posicione o celular e afaste-se...</div>
+      </div>
+
+      <div id="alarmBanner" class="alarm-banner">
+        <div class="alarm-title">🚨 MOVIMENTO DETECTADO!</div>
+        <button id="silenceBtn" class="btn-silence" type="button">SILENCIAR ALARME</button>
+      </div>
+
+      <div id="permissionBox" class="permission-box">
+        <p id="permissionMsg">Não foi possível acessar a câmera. Verifique as permissões do navegador ou use o modo de simulação.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button id="retryCamBtn" type="button" style="background:var(--accent); color:#04131c; border:none;">Tentar Novamente</button>
+          <button id="simModeBtn" type="button">Modo Simulação</button>
+        </div>
       </div>
     </div>
 
-    <div class="card" style="padding: 10px;">
-      <div id="viewport" class="viewport-wrap">
-        <video id="video" autoplay playsinline muted></video>
-        <canvas id="simCanvas" class="overlay"></canvas>
-        <canvas id="hudCanvas" class="overlay"></canvas>
-
-        <div class="hud-top">
-          <div id="hudZoom" class="hud-pill">ZOOM 1.0x</div>
-          <div id="hudTarget" class="hud-pill">ZONA: 50%, 50%</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
+    <section class="meter-card">
       <div class="meter-header">
-        <span>ATIVIDADE NA ÁREA DO SENSOR</span>
-        <span id="meterText" class="meter-val">0.0% / Limite: 0.8%</span>
+        <span>ATIVIDADE NA ÁREA FOCADA</span>
+        <span id="motionReadout">0.0% / Limite: 3.7%</span>
       </div>
-      <div class="meter-track">
-        <div id="meterFill" class="meter-fill"></div>
+      <div class="meter-bar">
+        <div id="thresholdMarker" class="threshold-marker" style="left: 18.5%;"></div>
+        <div id="motionFill" class="meter-fill"></div>
       </div>
-    </div>
+    </section>
 
-    <div class="card controls">
-      <div>
-        <div class="field-label">
-          <span>🔔 TOQUE DO ALARME</span>
+    <section class="controls-card">
+      <div class="control-row">
+        <div class="control-label">
+          <label for="alarmTypeSelect">🔔 SOM DO ALARME</label>
         </div>
-        <select id="alarmSound">
-          <option value="police">🚓 Viatura de Polícia (Hi-Lo)</option>
-          <option value="fire">🚒 Sirene de Incêndio (Modulada)</option>
-          <option value="burglar">🚨 Alarme Residencial (Pulso Rápido)</option>
-          <option value="bell">🔔 Sino de Emergência</option>
-          <option value="double_beep">📟 Bip Duplo de Alerta</option>
+        <select id="alarmTypeSelect" class="alarm-select">
+          <option value="police">🚨 Sirene Policial (Bitonal)</option>
+          <option value="intrusion">⚠️ Alarme Residencial (Pulso Rápido)</option>
+          <option value="bunker">☢️ Sirene de Bunker (Ascendente)</option>
+          <option value="horn">📯 Buzina Pesada (Grave Intenso)</option>
+          <option value="sonar">📡 Alerta Tático (Sonar Agudo)</option>
+          <option value="bell">🔔 Campainha Elétrica (Contínua)</option>
         </select>
       </div>
 
-      <div>
-        <div class="field-label">
-          <span>📐 TAMANHO DA ÁREA DO SENSOR</span>
-          <span id="areaVal" class="val">26%</span>
-        </div>
-        <input id="areaRange" type="range" min="12" max="70" step="2" value="26" />
-        <div class="scale-hints">
-          <span>12% (Ponto focal)</span>
-          <span>70% (Ampla)</span>
-        </div>
-      </div>
-
-      <div>
-        <div class="field-label">
+      <div class="control-row">
+        <div class="control-label">
           <span>🔍 ZOOM DE FOCO</span>
-          <span id="zoomVal" class="val">1.0x</span>
+          <span id="zoomVal">1.0x</span>
         </div>
         <input id="zoomRange" type="range" min="1" max="8" step="0.1" value="1" />
-        <div class="scale-hints">
+        <div class="control-sub">
           <span>1x (Amplo)</span>
           <span>Digital + Foco</span>
           <span>8x (Máximo)</span>
         </div>
       </div>
 
-      <div>
-        <div class="field-label">
-          <span>◎ SENSIBILIDADE DO SENSOR</span>
-          <span id="sensVal" class="val">Alta (Muito sensível)</span>
+      <div class="control-row">
+        <div class="control-label">
+          <span>🎯 SENSIBILIDADE DO SENSOR</span>
+          <span id="sensVal">Média</span>
         </div>
-        <input id="sensRange" type="range" min="1" max="100" step="1" value="85" />
-        <div class="scale-hints">
+        <input id="sensRange" type="range" min="1" max="100" step="1" value="65" />
+        <div class="control-sub">
           <span>Menos sensível</span>
           <span>Mais sensível</span>
         </div>
       </div>
 
-      <div class="action-grid">
-        <button id="armBtn" class="btn-arm" type="button">
-          🛡️ ARMAR SENSOR DE<br />MOVIMENTO
-        </button>
-        <button id="centerBtn" class="btn-center" type="button">
-          ◎ Centralizar Zona
-        </button>
+      <div class="main-actions">
+        <button id="armBtn" class="btn-arm" type="button">🛡️ ARMAR SENSOR DE MOVIMENTO</button>
+        <button id="centerBtn" class="btn-reset-focus" type="button">🎯 Centralizar</button>
       </div>
-    </div>
+    </section>
   </div>
 
-  <canvas id="procCanvas" width="160" height="120" style="display:none;"></canvas>
-
   <script>
-    const video = document.getElementById("video");
-    const simCanvas = document.getElementById("simCanvas");
-    const hudCanvas = document.getElementById("hudCanvas");
-    const procCanvas = document.getElementById("procCanvas");
-    const viewport = document.getElementById("viewport");
+    class SentinelaCam {
+      constructor() {
+        this.video = document.getElementById('video');
+        this.canvas = document.getElementById('viewCanvas');
+        this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
 
-    const statusDot = document.getElementById("statusDot");
-    const statusText = document.getElementById("statusText");
-    const hudZoom = document.getElementById("hudZoom");
-    const hudTarget = document.getElementById("hudTarget");
-    const meterText = document.getElementById("meterText");
-    const meterFill = document.getElementById("meterFill");
+        this.procCanvas = document.createElement('canvas');
+        this.procCanvas.width = 64;
+        this.procCanvas.height = 64;
+        this.procCtx = this.procCanvas.getContext('2d', { willReadFrequently: true });
 
-    const alarmSound = document.getElementById("alarmSound");
-    const areaRange = document.getElementById("areaRange");
-    const areaVal = document.getElementById("areaVal");
-    const zoomRange = document.getElementById("zoomRange");
-    const zoomVal = document.getElementById("zoomVal");
-    const sensRange = document.getElementById("sensRange");
-    const sensVal = document.getElementById("sensVal");
-    const armBtn = document.getElementById("armBtn");
-    const centerBtn = document.getElementById("centerBtn");
-    const testSoundBtn = document.getElementById("testSoundBtn");
-    const switchCamBtn = document.getElementById("switchCamBtn");
+        this.stream = null;
+        this.facingMode = 'environment';
+        this.simMode = false;
+        this.isStartingCamera = false;
 
-    let facingMode = "environment";
-    let stream = null;
-    let useSimulation = false;
-    let armed = false;
-    let alerted = false;
-    let draggingZone = false;
+        this.zoom = 1.0;
+        this.focusX = 0.5;
+        this.focusY = 0.5;
+        this.sensitivity = 65;
+        this.alarmType = 'police';
 
-    let targetX = 0.5;
-    let targetY = 0.5;
-    let areaRatio = 0.26;
-    let zoom = 1.0;
+        this.state = 'idle'; // idle | countdown | armed | alarm
+        this.countdownTimer = null;
+        this.cooldownUntil = 0;
+        this.prevFrame = null;
+        this.motionFramesCount = 0;
 
-    let prevFrame = null;
-    let audioCtx = null;
-    let alarmInterval = null;
-    let simTime = 0;
+        this.audioCtx = null;
+        this.sirenInterval = null;
+        this.testSirenTimeout = null;
+        this.isTestingSound = false;
+        this.activeNodes = [];
+        this.wakeLock = null;
 
-    function getThreshold() {
-      const s = Number(sensRange.value);
-      return Math.max(0.2, +(6.0 - ((s - 1) / 99) * 5.8).toFixed(1));
-    }
+        this.isDragging = false;
+        this.dragMoved = false;
+        this.lastPointer = { x: 0, y: 0 };
 
-    function updateSensLabel() {
-      const s = Number(sensRange.value);
-      if (s >= 80) sensVal.textContent = "Alta (Muito sensível)";
-      else if (s >= 45) sensVal.textContent = "Média";
-      else sensVal.textContent = "Baixa";
-      updateMeter(0);
-    }
-
-    function updateAreaLabel() {
-      const pct = Number(areaRange.value);
-      areaRatio = pct / 100;
-      areaVal.textContent = `${pct}%`;
-    }
-
-    function updateZoomLabel() {
-      zoom = Number(zoomRange.value);
-      zoomVal.textContent = `${zoom.toFixed(1)}x`;
-      hudZoom.textContent = `ZOOM ${zoom.toFixed(1)}x`;
-      video.style.transform = `scale(${zoom}) translate(${(0.5 - targetX) * 18}%, ${(0.5 - targetY) * 18}%)`;
-    }
-
-    function updateTargetHud() {
-      hudTarget.textContent = `ZONA: ${Math.round(targetX * 100)}%, ${Math.round(targetY * 100)}%`;
-    }
-
-    function updateMeter(activity) {
-      const limit = getThreshold();
-      meterText.textContent = `${activity.toFixed(1)}% / Limite: ${limit.toFixed(1)}%`;
-      const pct = Math.min(100, (activity / Math.max(limit * 1.5, 1)) * 100);
-      meterFill.style.width = `${pct}%`;
-    }
-
-    function setStatus(mode, text) {
-      statusText.textContent = text;
-      statusDot.className = "dot";
-      if (mode === "armed") statusDot.classList.add("armed");
-      if (mode === "alert") statusDot.classList.add("alert");
-    }
-
-    function playTone(freqStart, freqEnd, duration, type = "sawtooth", delay = 0, peakGain = 0.24) {
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-        const now = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freqStart, now);
-        if (freqEnd !== null && freqEnd !== freqStart) {
-          osc.frequency.linearRampToValueAtTime(freqEnd, now + duration);
-        }
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      } catch (_) {}
-    }
-
-    function triggerAlarmSoundOnce() {
-      const mode = alarmSound.value;
-      if (mode === "police") {
-        // Viatura de polícia: alternância aguda/grave característica
-        playTone(960, 960, 0.22, "sawtooth", 0, 0.22);
-        playTone(640, 640, 0.24, "sawtooth", 0.22, 0.22);
-      } else if (mode === "fire") {
-        // Sirene de incêndio: subida e descida contínua de frequência
-        playTone(420, 1080, 0.42, "sawtooth", 0, 0.25);
-        playTone(1080, 460, 0.42, "sawtooth", 0.42, 0.25);
-      } else if (mode === "burglar") {
-        // Alarme residencial tradicional: pulsos agudos rápidos
-        playTone(1320, 1180, 0.12, "square", 0, 0.2);
-        playTone(1320, 1180, 0.12, "square", 0.18, 0.2);
-        playTone(1320, 1180, 0.12, "square", 0.36, 0.2);
-      } else if (mode === "bell") {
-        // Sino de emergência metálico
-        playTone(880, 840, 0.32, "triangle", 0, 0.28);
-        playTone(1318, 1260, 0.24, "sine", 0.02, 0.16);
-      } else {
-        // Bip duplo clássico
-        playTone(1046, 1046, 0.11, "sine", 0, 0.24);
-        playTone(1318, 1318, 0.14, "sine", 0.15, 0.24);
+        this.bindUI();
+        this.updateSensitivityUI();
+        this.updateBadges();
+        this.startCamera();
+        this.loop();
       }
-    }
 
-    function startAlarmLoop() {
-      stopAlarmLoop();
-      triggerAlarmSoundOnce();
-      const intervalMs = alarmSound.value === "fire" ? 860 : alarmSound.value === "burglar" ? 560 : 500;
-      alarmInterval = setInterval(triggerAlarmSoundOnce, intervalMs);
-    }
+      bindUI() {
+        this.armBtn = document.getElementById('armBtn');
+        this.centerBtn = document.getElementById('centerBtn');
+        this.testSoundBtn = document.getElementById('testSoundBtn');
+        this.switchCamBtn = document.getElementById('switchCamBtn');
+        this.silenceBtn = document.getElementById('silenceBtn');
+        this.retryCamBtn = document.getElementById('retryCamBtn');
+        this.simModeBtn = document.getElementById('simModeBtn');
+        this.zoomRange = document.getElementById('zoomRange');
+        this.sensRange = document.getElementById('sensRange');
+        this.alarmTypeSelect = document.getElementById('alarmTypeSelect');
 
-    function stopAlarmLoop() {
-      if (alarmInterval) {
-        clearInterval(alarmInterval);
-        alarmInterval = null;
-      }
-    }
-
-    function triggerAlert() {
-      if (alerted) return;
-      alerted = true;
-      setStatus("alert", "MOVIMENTO NA ZONA • ALARME ATIVO");
-      armBtn.classList.remove("armed");
-      armBtn.classList.add("alerting");
-      armBtn.innerHTML = "🚨 ALARME ATIVO<br />TOQUE P/ DESARMAR";
-      startAlarmLoop();
-    }
-
-    function disarmAll() {
-      armed = false;
-      alerted = false;
-      stopAlarmLoop();
-      armBtn.classList.remove("armed", "alerting");
-      armBtn.innerHTML = "🛡️ ARMAR SENSOR DE<br />MOVIMENTO";
-      setStatus("ready", useSimulation ? "Simulação • Arraste a zona na tela" : "Câmera pronta • Arraste a zona na tela");
-      updateMeter(0);
-    }
-
-    async function initCamera() {
-      if (stream) {
-        stream.getTracks().forEach((t) => t.stop());
-      }
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error("getUserMedia unavailable");
-        }
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode },
-          audio: false
+        this.armBtn.addEventListener('click', () => this.toggleArm());
+        this.centerBtn.addEventListener('click', () => {
+          this.focusX = 0.5;
+          this.focusY = 0.5;
+          this.prevFrame = null;
+          this.updateBadges();
         });
-        video.srcObject = stream;
-        useSimulation = false;
-        simCanvas.style.display = "none";
-        video.style.display = "block";
-        setStatus(armed ? "armed" : "ready", armed ? "Sensor armado • Monitorando zona" : "Câmera pronta • Arraste a zona na tela");
-      } catch (_) {
-        useSimulation = true;
-        video.style.display = "none";
-        simCanvas.style.display = "block";
-        setStatus(armed ? "armed" : "ready", armed ? "Simulação armada • Monitorando zona" : "Simulação • Arraste a zona na tela");
+
+        this.testSoundBtn.addEventListener('click', () => {
+          if (this.isTestingSound) {
+            this.stopSiren();
+          } else {
+            this.unlockAudio();
+            this.isTestingSound = true;
+            this.updateTestSoundButton();
+            this.startSiren();
+            clearTimeout(this.testSirenTimeout);
+            this.testSirenTimeout = setTimeout(() => {
+              if (this.state !== 'alarm') {
+                this.stopSiren();
+              }
+            }, 4000);
+          }
+        });
+
+        this.switchCamBtn.addEventListener('click', () => {
+          this.simMode = false;
+          this.facingMode = this.facingMode === 'environment' ? 'user' : 'environment';
+          this.startCamera();
+        });
+
+        const handleSilence = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.silenceAlarm();
+        };
+        this.silenceBtn.addEventListener('pointerdown', handleSilence);
+        this.silenceBtn.addEventListener('click', handleSilence);
+
+        this.retryCamBtn.addEventListener('click', () => {
+          this.simMode = false;
+          this.startCamera();
+        });
+
+        this.simModeBtn.addEventListener('click', () => {
+          this.simMode = true;
+          document.getElementById('permissionBox').classList.remove('visible');
+          this.prevFrame = null;
+          this.setStatus('Simulação ativa • Toque p/ focar', 'idle');
+        });
+
+        this.alarmTypeSelect.addEventListener('change', (e) => {
+          this.alarmType = e.target.value;
+          if (this.state === 'alarm' || this.isTestingSound) {
+            this.restartSirenPattern();
+          }
+        });
+
+        this.zoomRange.addEventListener('input', (e) => {
+          this.zoom = parseFloat(e.target.value);
+          this.applyHardwareZoomIfSupported();
+          this.prevFrame = null;
+          this.updateBadges();
+        });
+
+        this.sensRange.addEventListener('input', (e) => {
+          this.sensitivity = parseInt(e.target.value, 10);
+          this.updateSensitivityUI();
+        });
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+          if (this.state === 'alarm') return;
+          this.unlockAudio();
+          this.isDragging = true;
+          this.dragMoved = false;
+          this.lastPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!this.isDragging) return;
+          const dx = e.clientX - this.lastPointer.x;
+          const dy = e.clientY - this.lastPointer.y;
+          if (Math.hypot(dx, dy) > 4) this.dragMoved = true;
+          this.lastPointer = { x: e.clientX, y: e.clientY };
+
+          const rect = this.canvas.getBoundingClientRect();
+          const panScale = (1 / Math.max(this.zoom, 1.2)) * 0.85;
+          this.focusX = this.clamp(this.focusX - (dx / rect.width) * panScale, 0.08, 0.92);
+          this.focusY = this.clamp(this.focusY - (dy / rect.height) * panScale, 0.08, 0.92);
+          this.prevFrame = null;
+          this.updateBadges();
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (!this.isDragging) return;
+          const wasClick = !this.dragMoved;
+          this.isDragging = false;
+
+          if (wasClick && this.state !== 'alarm') {
+            const rect = this.canvas.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width;
+            const ny = (e.clientY - rect.top) / rect.height;
+            const viewSpan = 1 / this.zoom;
+            const left = this.clamp(this.focusX - viewSpan / 2, 0, 1 - viewSpan);
+            const top = this.clamp(this.focusY - viewSpan / 2, 0, 1 - viewSpan);
+
+            this.focusX = this.clamp(left + nx * viewSpan, 0.08, 0.92);
+            this.focusY = this.clamp(top + ny * viewSpan, 0.08, 0.92);
+            this.prevFrame = null;
+            this.updateBadges();
+          }
+        });
       }
-    }
 
-    function resizeCanvases() {
-      const rect = viewport.getBoundingClientRect();
-      const w = Math.max(1, Math.floor(rect.width));
-      const h = Math.max(1, Math.floor(rect.height));
-      simCanvas.width = w;
-      simCanvas.height = h;
-      hudCanvas.width = w;
-      hudCanvas.height = h;
-    }
-
-    function getRoiRect(w, h) {
-      const boxW = Math.max(44, w * areaRatio);
-      const boxH = Math.max(44, h * areaRatio);
-      const cx = targetX * w;
-      const cy = targetY * h;
-      const x = Math.max(6, Math.min(w - boxW - 6, cx - boxW / 2));
-      const y = Math.max(6, Math.min(h - boxH - 6, cy - boxH / 2));
-      return { x, y, boxW, boxH, cx, cy };
-    }
-
-    function drawHud() {
-      const ctx = hudCanvas.getContext("2d");
-      const w = hudCanvas.width;
-      const h = hudCanvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const { x, y, boxW, boxH, cx, cy } = getRoiRect(w, h);
-
-      // Escurece levemente fora da zona selecionada para destacar onde o sensor atua
-      ctx.fillStyle = "rgba(4, 8, 15, 0.34)";
-      ctx.fillRect(0, 0, w, y);
-      ctx.fillRect(0, y + boxH, w, h - (y + boxH));
-      ctx.fillRect(0, y, x, boxH);
-      ctx.fillRect(x + boxW, y, w - (x + boxW), boxH);
-
-      ctx.strokeStyle = alerted ? "#ef4444" : armed ? "#f59e0b" : "#38bdf8";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(x, y, boxW, boxH);
-
-      ctx.beginPath();
-      ctx.moveTo(cx - 9, cy);
-      ctx.lineTo(cx + 9, cy);
-      ctx.moveTo(cx, cy - 9);
-      ctx.lineTo(cx, cy + 9);
-      ctx.strokeStyle = alerted ? "#fca5a5" : "#7dd3fc";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-    }
-
-    function renderLoop() {
-      simTime += 0.03;
-      const pCtx = procCanvas.getContext("2d");
-      const pw = procCanvas.width;
-      const ph = procCanvas.height;
-
-      if (useSimulation) {
-        const sCtx = simCanvas.getContext("2d");
-        const w = simCanvas.width;
-        const h = simCanvas.height;
-        const grad = sCtx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, "#101b2e");
-        grad.addColorStop(1, "#080d17");
-        sCtx.fillStyle = grad;
-        sCtx.fillRect(0, 0, w, h);
-
-        const objX = (0.5 + Math.sin(simTime * 0.9) * 0.32) * w;
-        const objY = (0.5 + Math.cos(simTime * 1.3) * 0.24) * h;
-        sCtx.fillStyle = "rgba(56, 189, 248, 0.38)";
-        sCtx.beginPath();
-        sCtx.arc(objX, objY, 22, 0, Math.PI * 2);
-        sCtx.fill();
-
-        pCtx.drawImage(simCanvas, 0, 0, pw, ph);
-      } else if (video.readyState >= 2) {
-        pCtx.drawImage(video, 0, 0, pw, ph);
+      clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
       }
 
-      const frame = pCtx.getImageData(0, 0, pw, ph).data;
-      if (prevFrame) {
-        const roiW = Math.max(10, Math.floor(pw * areaRatio));
-        const roiH = Math.max(10, Math.floor(ph * areaRatio));
-        const startX = Math.max(0, Math.min(pw - roiW, Math.floor(targetX * pw - roiW / 2)));
-        const startY = Math.max(0, Math.min(ph - roiH, Math.floor(targetY * ph - roiH / 2)));
+      getThresholdPercent() {
+        return 12 - ((this.sensitivity - 1) / 99) * 11.2;
+      }
 
-        let diffSum = 0;
-        let samples = 0;
+      updateSensitivityUI() {
+        const thresh = this.getThresholdPercent();
+        document.getElementById('motionReadout').textContent = `0.0% / Limite: ${thresh.toFixed(1)}%`;
+        const markerPct = this.clamp((thresh / 20) * 100, 3, 95);
+        document.getElementById('thresholdMarker').style.left = `${markerPct}%`;
 
-        for (let y = startY; y < startY + roiH; y++) {
-          for (let x = startX; x < startX + roiW; x++) {
-            const idx = (y * pw + x) * 4;
-            const lumCurr = (frame[idx] + frame[idx + 1] + frame[idx + 2]) / 3;
-            const lumPrev = (prevFrame[idx] + prevFrame[idx + 1] + prevFrame[idx + 2]) / 3;
-            if (Math.abs(lumCurr - lumPrev) > 22) {
-              diffSum++;
+        let label = 'Média';
+        if (this.sensitivity >= 80) label = 'Alta (Muito sensível)';
+        else if (this.sensitivity >= 55) label = 'Média-Alta';
+        else if (this.sensitivity <= 25) label = 'Baixa (Evita brisa/luz)';
+        else if (this.sensitivity <= 45) label = 'Média-Baixa';
+        document.getElementById('sensVal').textContent = label;
+      }
+
+      updateBadges() {
+        document.getElementById('zoomVal').textContent = `${this.zoom.toFixed(1)}x`;
+        document.getElementById('zoomBadge').textContent = `ZOOM ${this.zoom.toFixed(1)}x`;
+        document.getElementById('targetBadge').textContent =
+          `ALVO: ${Math.round(this.focusX * 100)}%, ${Math.round(this.focusY * 100)}%`;
+      }
+
+      updateTestSoundButton() {
+        if (this.isTestingSound) {
+          this.testSoundBtn.textContent = '⏹️ Parar Som';
+          this.testSoundBtn.classList.add('active-test');
+        } else {
+          this.testSoundBtn.textContent = '🔊 Testar Som';
+          this.testSoundBtn.classList.remove('active-test');
+        }
+      }
+
+      setStatus(text, mode) {
+        document.getElementById('statusText').textContent = text;
+        const dot = document.getElementById('statusDot');
+        dot.classList.remove('armed', 'alarm');
+        if (mode === 'armed') dot.classList.add('armed');
+        if (mode === 'alarm') dot.classList.add('alarm');
+      }
+
+      async startCamera() {
+        if (this.isStartingCamera) return;
+        this.isStartingCamera = true;
+        document.getElementById('permissionBox').classList.remove('visible');
+
+        if (this.stream) {
+          this.stream.getTracks().forEach(t => t.stop());
+          this.stream = null;
+        }
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('getUserMedia indisponível neste navegador.');
+          }
+
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: this.facingMode },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+
+          this.video.srcObject = this.stream;
+          await this.video.play();
+          this.applyHardwareZoomIfSupported();
+          this.prevFrame = null;
+          this.setStatus('Câmera pronta • Toque na tela p/ focar', this.state === 'armed' ? 'armed' : 'idle');
+        } catch (err) {
+          console.warn('Erro câmera:', err);
+          const msg = err && err.name
+            ? `Não foi possível acessar a câmera (${err.name}). Verifique as permissões do navegador ou use o modo de simulação.`
+            : 'Não foi possível acessar a câmera neste dispositivo.';
+          document.getElementById('permissionMsg').textContent = msg;
+          document.getElementById('permissionBox').classList.add('visible');
+        } finally {
+          this.isStartingCamera = false;
+        }
+      }
+
+      applyHardwareZoomIfSupported() {
+        try {
+          const track = this.stream && this.stream.getVideoTracks()[0];
+          const caps = track && track.getCapabilities ? track.getCapabilities() : null;
+          if (caps && caps.zoom) {
+            const hwZoom = this.clamp(this.zoom, caps.zoom.min || 1, Math.min(caps.zoom.max || 8, 3));
+            track.applyConstraints({ advanced: [{ zoom: hwZoom }] }).catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      async requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !this.wakeLock) {
+            this.wakeLock = await navigator.wakeLock.request('screen');
+          }
+        } catch (_) {}
+      }
+
+      async releaseWakeLock() {
+        try {
+          if (this.wakeLock) {
+            await this.wakeLock.release();
+            this.wakeLock = null;
+          }
+        } catch (_) {}
+      }
+
+      toggleArm() {
+        this.unlockAudio();
+        if (this.state === 'idle') {
+          this.startCountdown();
+        } else {
+          this.disarm();
+        }
+      }
+
+      startCountdown() {
+        this.stopSiren();
+        this.state = 'countdown';
+        let count = 5;
+        const overlay = document.getElementById('countdownOverlay');
+        const numEl = document.getElementById('countdownNum');
+        numEl.textContent = count;
+        overlay.classList.add('visible');
+
+        this.armBtn.textContent = '✖ CANCELAR ARME';
+        this.armBtn.classList.add('armed');
+        this.setStatus('Armando em 5s...', 'idle');
+        this.requestWakeLock();
+
+        clearInterval(this.countdownTimer);
+        this.countdownTimer = setInterval(() => {
+          count -= 1;
+          if (count > 0) {
+            numEl.textContent = count;
+            this.setStatus(`Armando em ${count}s...`, 'idle');
+          } else {
+            clearInterval(this.countdownTimer);
+            overlay.classList.remove('visible');
+            this.state = 'armed';
+            this.prevFrame = null;
+            this.motionFramesCount = 0;
+            this.armBtn.textContent = '🛑 DESARMAR SENSOR';
+            this.setStatus('VIGILÂNCIA ATIVA • Monitorando alvo', 'armed');
+          }
+        }, 1000);
+      }
+
+      disarm() {
+        clearInterval(this.countdownTimer);
+        document.getElementById('countdownOverlay').classList.remove('visible');
+        document.getElementById('alarmBanner').classList.remove('visible');
+        document.getElementById('viewportCard').classList.remove('alarm-flash');
+        this.stopSiren();
+        this.releaseWakeLock();
+        this.state = 'idle';
+        this.motionFramesCount = 0;
+        this.armBtn.textContent = '🛡️ ARMAR SENSOR DE MOVIMENTO';
+        this.armBtn.classList.remove('armed');
+        this.setStatus('Desarmado • Toque na tela p/ focar', 'idle');
+      }
+
+      triggerAlarm() {
+        if (this.state === 'alarm' || Date.now() < this.cooldownUntil) return;
+        this.state = 'alarm';
+        this.isTestingSound = false;
+        this.updateTestSoundButton();
+        document.getElementById('alarmBanner').classList.add('visible');
+        document.getElementById('viewportCard').classList.add('alarm-flash');
+        this.setStatus('🚨 ALARME DISPARADO!', 'alarm');
+        this.startSiren();
+      }
+
+      silenceAlarm() {
+        this.stopSiren();
+        this.cooldownUntil = Date.now() + 2500;
+        this.motionFramesCount = 0;
+        this.prevFrame = null;
+        document.getElementById('alarmBanner').classList.remove('visible');
+        document.getElementById('viewportCard').classList.remove('alarm-flash');
+        document.getElementById('motionFill').style.width = '0%';
+
+        if (this.armBtn.classList.contains('armed')) {
+          this.state = 'armed';
+          this.setStatus('Silenciado • Rearmando em 2.5s...', 'armed');
+        } else {
+          this.state = 'idle';
+          this.setStatus('Silenciado • Sensor desarmado', 'idle');
+        }
+      }
+
+      unlockAudio() {
+        if (!this.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.audioCtx = new AudioCtx();
+        }
+        if (this.audioCtx && this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume().catch(() => {});
+        }
+      }
+
+      clearActiveNodes() {
+        for (const item of this.activeNodes) {
+          try {
+            if (item.osc) {
+              item.osc.stop();
+              item.osc.disconnect();
             }
-            samples++;
+          } catch (_) {}
+          try {
+            if (item.osc2) {
+              item.osc2.stop();
+              item.osc2.disconnect();
+            }
+          } catch (_) {}
+          try {
+            if (item.gain) {
+              item.gain.disconnect();
+            }
+          } catch (_) {}
+        }
+        this.activeNodes = [];
+      }
+
+      playTonePulse(type) {
+        if (!this.audioCtx) return;
+        const now = this.audioCtx.currentTime;
+
+        const osc = this.audioCtx.createOscillator();
+        const osc2 = this.audioCtx.createOscillator();
+        const gain = this.audioCtx.createGain();
+
+        osc.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.audioCtx.destination);
+
+        const nodeRecord = { osc, osc2, gain };
+        this.activeNodes.push(nodeRecord);
+
+        osc.onended = () => {
+          this.activeNodes = this.activeNodes.filter(n => n !== nodeRecord);
+        };
+
+        if (type === 'police') {
+          osc.type = 'sawtooth';
+          osc2.type = 'square';
+          osc.frequency.setValueAtTime(760, now);
+          osc.frequency.linearRampToValueAtTime(1320, now + 0.22);
+          osc.frequency.linearRampToValueAtTime(760, now + 0.44);
+          osc2.frequency.setValueAtTime(980, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.45, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.47);
+          osc2.stop(now + 0.47);
+        } else if (type === 'intrusion') {
+          osc.type = 'square';
+          osc2.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1750, now);
+          osc2.frequency.setValueAtTime(2200, now);
+          gain.gain.setValueAtTime(0.38, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.15);
+          osc2.stop(now + 0.15);
+        } else if (type === 'bunker') {
+          osc.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.68);
+          osc2.frequency.setValueAtTime(120, now);
+          osc2.frequency.exponentialRampToValueAtTime(460, now + 0.68);
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.45, now + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.70);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.71);
+          osc2.stop(now + 0.71);
+        } else if (type === 'horn') {
+          osc.type = 'sawtooth';
+          osc2.type = 'sawtooth';
+          osc.frequency.setValueAtTime(146.8, now);
+          osc2.frequency.setValueAtTime(196.0, now);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.43);
+          osc2.stop(now + 0.43);
+        } else if (type === 'sonar') {
+          osc.type = 'sine';
+          osc2.type = 'triangle';
+          osc.frequency.setValueAtTime(2850, now);
+          osc2.frequency.setValueAtTime(1425, now);
+          gain.gain.setValueAtTime(0.42, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.19);
+          osc2.stop(now + 0.19);
+        } else {
+          osc.type = 'square';
+          osc2.type = 'square';
+          osc.frequency.setValueAtTime(1180, now);
+          osc2.frequency.setValueAtTime(1245, now);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + 0.25);
+          osc2.stop(now + 0.25);
+        }
+      }
+
+      getIntervalByAlarmType(type) {
+        switch (type) {
+          case 'intrusion': return 180;
+          case 'sonar': return 260;
+          case 'bell': return 270;
+          case 'horn': return 480;
+          case 'police': return 500;
+          case 'bunker': return 740;
+          default: return 480;
+        }
+      }
+
+      startSiren() {
+        this.unlockAudio();
+        clearInterval(this.sirenInterval);
+        this.clearActiveNodes();
+
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate([400, 150, 400, 150, 600]); } catch (_) {}
+        }
+
+        const runPulse = () => {
+          if (!this.isTestingSound && this.state !== 'alarm') return;
+          this.playTonePulse(this.alarmType);
+        };
+
+        runPulse();
+        this.sirenInterval = setInterval(runPulse, this.getIntervalByAlarmType(this.alarmType));
+      }
+
+      restartSirenPattern() {
+        if (!this.isTestingSound && this.state !== 'alarm') return;
+        clearInterval(this.sirenInterval);
+        this.clearActiveNodes();
+        const runPulse = () => {
+          if (!this.isTestingSound && this.state !== 'alarm') return;
+          this.playTonePulse(this.alarmType);
+        };
+        runPulse();
+        this.sirenInterval = setInterval(runPulse, this.getIntervalByAlarmType(this.alarmType));
+      }
+
+      stopSiren() {
+        clearInterval(this.sirenInterval);
+        clearTimeout(this.testSirenTimeout);
+        this.sirenInterval = null;
+        this.testSirenTimeout = null;
+        this.isTestingSound = false;
+        this.updateTestSoundButton();
+        this.clearActiveNodes();
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate(0); } catch (_) {}
+        }
+      }
+
+      drawSimulationSource(ctx, w, h, t) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(w * 0.15, h * 0.2, w * 0.25, h * 0.55);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(w * 0.55, h * 0.3, w * 0.3, h * 0.35);
+
+        const movingX = w * (0.5 + Math.sin(t * 0.0014) * 0.28);
+        const movingY = h * (0.5 + Math.cos(t * 0.0021) * 0.18);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(movingX, movingY, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 14px system-ui';
+        ctx.fillText('MODO SIMULAÇÃO (SEM CÂMERA)', 14, h - 14);
+      }
+
+      loop(timestamp = 0) {
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.max(1, Math.floor(rect.width * dpr));
+        const targetH = Math.max(1, Math.floor(rect.height * dpr));
+
+        if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+          this.canvas.width = targetW;
+          this.canvas.height = targetH;
+        }
+
+        const hasVideo = !this.simMode && this.video.readyState >= 2 && this.video.videoWidth > 0;
+
+        if (hasVideo || this.simMode) {
+          const srcW = hasVideo ? this.video.videoWidth : 640;
+          const srcH = hasVideo ? this.video.videoHeight : 480;
+
+          if (!this._offscreen) {
+            this._offscreen = document.createElement('canvas');
+            this._offCtx = this._offscreen.getContext('2d', { willReadFrequently: true });
+          }
+          if (this._offscreen.width !== srcW || this._offscreen.height !== srcH) {
+            this._offscreen.width = srcW;
+            this._offscreen.height = srcH;
+          }
+
+          if (hasVideo) {
+            this._offCtx.drawImage(this.video, 0, 0, srcW, srcH);
+          } else {
+            this.drawSimulationSource(this._offCtx, srcW, srcH, timestamp);
+          }
+
+          const cropW = srcW / this.zoom;
+          const cropH = srcH / this.zoom;
+          const sx = this.clamp(this.focusX * srcW - cropW / 2, 0, Math.max(0, srcW - cropW));
+          const sy = this.clamp(this.focusY * srcH - cropH / 2, 0, Math.max(0, srcH - cropH));
+
+          this.ctx.drawImage(this._offscreen, sx, sy, cropW, cropH, 0, 0, this.canvas.width, this.canvas.height);
+
+          const roiSize = Math.min(this.canvas.width, this.canvas.height) * 0.44;
+          const roiX = (this.canvas.width - roiSize) / 2;
+          const roiY = (this.canvas.height - roiSize) / 2;
+
+          this.ctx.save();
+          this.ctx.fillStyle = 'rgba(5, 8, 15, 0.36)';
+          this.ctx.fillRect(0, 0, this.canvas.width, roiY);
+          this.ctx.fillRect(0, roiY + roiSize, this.canvas.width, this.canvas.height - (roiY + roiSize));
+          this.ctx.fillRect(0, roiY, roiX, roiSize);
+          this.ctx.fillRect(roiX + roiSize, roiY, this.canvas.width - (roiX + roiSize), roiSize);
+
+          const isTriggered = this.state === 'alarm';
+          this.ctx.strokeStyle = isTriggered ? '#ef4444' : (this.state === 'armed' ? '#22c55e' : '#38bdf8');
+          this.ctx.lineWidth = 2.5 * dpr;
+          this.ctx.strokeRect(roiX, roiY, roiSize, roiSize);
+
+          this.ctx.beginPath();
+          this.ctx.moveTo(roiX + roiSize / 2 - 10 * dpr, roiY + roiSize / 2);
+          this.ctx.lineTo(roiX + roiSize / 2 + 10 * dpr, roiY + roiSize / 2);
+          this.ctx.moveTo(roiX + roiSize / 2, roiY + roiSize / 2 - 10 * dpr);
+          this.ctx.lineTo(roiX + roiSize / 2, roiY + roiSize / 2 + 10 * dpr);
+          this.ctx.stroke();
+          this.ctx.restore();
+
+          this.procCtx.drawImage(this.canvas, roiX, roiY, roiSize, roiSize, 0, 0, 64, 64);
+          const frame = this.procCtx.getImageData(0, 0, 64, 64).data;
+
+          if (this.prevFrame && Date.now() >= this.cooldownUntil) {
+            let changedPixels = 0;
+            const totalPixels = 64 * 64;
+            const pixelDiffThreshold = 26;
+
+            for (let i = 0; i < frame.length; i += 4) {
+              const lumCurr = frame[i] * 0.299 + frame[i + 1] * 0.587 + frame[i + 2] * 0.114;
+              const lumPrev = this.prevFrame[i] * 0.299 + this.prevFrame[i + 1] * 0.587 + this.prevFrame[i + 2] * 0.114;
+              if (Math.abs(lumCurr - lumPrev) > pixelDiffThreshold) {
+                changedPixels++;
+              }
+            }
+
+            const motionPct = (changedPixels / totalPixels) * 100;
+            const threshPct = this.getThresholdPercent();
+
+            document.getElementById('motionReadout').textContent =
+              `${motionPct.toFixed(1)}% / Limite: ${threshPct.toFixed(1)}%`;
+            document.getElementById('motionFill').style.width = `${this.clamp((motionPct / 20) * 100, 0, 100)}%`;
+
+            if (this.state === 'armed') {
+              if (motionPct >= threshPct) {
+                this.motionFramesCount++;
+                if (this.motionFramesCount >= 2) {
+                  this.triggerAlarm();
+                }
+              } else {
+                this.motionFramesCount = 0;
+              }
+            }
+          }
+
+          if (!this.prevFrame) {
+            this.prevFrame = new Uint8ClampedArray(frame);
+          } else {
+            for (let i = 0; i < frame.length; i++) {
+              this.prevFrame[i] = this.prevFrame[i] * 0.35 + frame[i] * 0.65;
+            }
           }
         }
 
-        const activity = samples > 0 ? (diffSum / samples) * 100 : 0;
-        updateMeter(activity);
-
-        if (armed && !alerted && activity >= getThreshold()) {
-          triggerAlert();
-        }
+        requestAnimationFrame((t) => this.loop(t));
       }
-
-      prevFrame = new Uint8ClampedArray(frame);
-      drawHud();
-      requestAnimationFrame(renderLoop);
     }
 
-    function setZoneFromPointer(clientX, clientY) {
-      const rect = viewport.getBoundingClientRect();
-      const halfW = areaRatio / 2;
-      const halfH = areaRatio / 2;
-      const rawX = (clientX - rect.left) / rect.width;
-      const rawY = (clientY - rect.top) / rect.height;
-      targetX = Math.max(halfW, Math.min(1 - halfW, rawX));
-      targetY = Math.max(halfH, Math.min(1 - halfH, rawY));
-      updateTargetHud();
-      updateZoomLabel();
-      drawHud();
-    }
-
-    viewport.addEventListener("pointerdown", (e) => {
-      draggingZone = true;
-      viewport.setPointerCapture(e.pointerId);
-      setZoneFromPointer(e.clientX, e.clientY);
+    window.addEventListener('DOMContentLoaded', () => {
+      new SentinelaCam();
     });
-
-    viewport.addEventListener("pointermove", (e) => {
-      if (!draggingZone) return;
-      setZoneFromPointer(e.clientX, e.clientY);
-    });
-
-    viewport.addEventListener("pointerup", (e) => {
-      if (draggingZone) {
-        draggingZone = false;
-        try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
-      }
-    });
-
-    viewport.addEventListener("pointercancel", () => {
-      draggingZone = false;
-    });
-
-    centerBtn.addEventListener("click", () => {
-      targetX = 0.5;
-      targetY = 0.5;
-      updateTargetHud();
-      updateZoomLabel();
-      drawHud();
-    });
-
-    areaRange.addEventListener("input", () => {
-      updateAreaLabel();
-      setZoneFromPointer(
-        viewport.getBoundingClientRect().left + targetX * viewport.getBoundingClientRect().width,
-        viewport.getBoundingClientRect().top + targetY * viewport.getBoundingClientRect().height
-      );
-    });
-
-    zoomRange.addEventListener("input", () => {
-      updateZoomLabel();
-      drawHud();
-    });
-
-    sensRange.addEventListener("input", updateSensLabel);
-
-    armBtn.addEventListener("click", () => {
-      if (alerted || armed) {
-        disarmAll();
-      } else {
-        armed = true;
-        armBtn.classList.add("armed");
-        armBtn.innerHTML = "🟡 SENSOR ARMADO<br />TOQUE P/ DESARMAR";
-        setStatus("armed", useSimulation ? "Simulação armada • Monitorando zona" : "Sensor armado • Monitorando zona");
-      }
-    });
-
-    testSoundBtn.addEventListener("click", triggerAlarmSoundOnce);
-
-    switchCamBtn.addEventListener("click", () => {
-      facingMode = facingMode === "environment" ? "user" : "environment";
-      initCamera();
-    });
-
-    window.addEventListener("resize", resizeCanvases);
-
-    updateSensLabel();
-    updateAreaLabel();
-    updateZoomLabel();
-    updateTargetHud();
-    resizeCanvases();
-    initCamera();
-    requestAnimationFrame(renderLoop);
   </script>
 </body>
 </html>
