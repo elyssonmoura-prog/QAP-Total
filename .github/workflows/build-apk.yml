@@ -31,10 +31,22 @@ jobs:
           rm -f capacitor.config.json capacitor.config.ts
           npx cap init "Sentinela Cam" "com.sentinelacam.app" --web-dir www
           npx cap sync android
-          chmod +x android/gradlew
 
       - name: Build Debug APK
-        run: cd android && ./gradlew assembleDebug
+        run: |
+          cd android
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug
+          else
+            gradle wrapper --gradle-version 8.7 || true
+            if [ -f ./gradlew ]; then
+              chmod +x ./gradlew
+              ./gradlew assembleDebug
+            else
+              gradle assembleDebug
+            fi
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
