@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -17,9 +18,10 @@
       min-height: 100dvh;
       background-color: #090d16;
       color: #f8fafc;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       overscroll-behavior: none;
     }
+    /* Respeito às áreas seguras do sistema (barra de status e navegação) */
     body {
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -67,7 +69,7 @@
 <body class="flex flex-col min-h-[100dvh] w-full overflow-x-hidden">
 
   <!-- Cabeçalho -->
-  <header class="w-full bg-slate-900/95 border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-20">
+  <header class="w-full bg-slate-900/95 border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
     <div class="flex items-center gap-2.5 min-w-0">
       <div id="statusDot" class="w-3.5 h-3.5 rounded-full bg-slate-500 shrink-0 transition-colors"></div>
       <div class="truncate">
@@ -78,13 +80,13 @@
         <p id="statusSubtitle" class="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Sistema em Espera</p>
       </div>
     </div>
-    <button id="btnSwitchCam" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-700 flex items-center gap-1.5 transition shrink-0">
-      <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-      </svg>
-      <span>Câmera</span>
-    </button>
   </header>
+
+  <!-- Barra Rápida de Seleção de Lentes Físicas / Câmeras Detectadas -->
+  <div id="lensSelectorBar" class="w-full bg-slate-950/90 border-b border-slate-800/80 px-3 sm:px-6 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 z-10">
+    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0 mr-1">Lentes:</span>
+    <div id="lensButtonsContainer" class="flex items-center gap-1.5"></div>
+  </div>
 
   <!-- Container Principal Responsivo -->
   <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 pb-6 flex flex-col lg:grid lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
@@ -92,22 +94,22 @@
     <!-- Coluna Esquerda: Visor da Câmera -->
     <section class="lg:col-span-7 xl:col-span-8 flex flex-col justify-center">
       <div id="cameraViewport" class="relative w-full aspect-[4/3] sm:aspect-video max-h-[50dvh] sm:max-h-[60dvh] lg:max-h-[76dvh] bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl touch-none">
-        <video id="videoInput" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none"></video>
-        <canvas id="outputCanvas" class="w-full h-full block"></canvas>
+        <video id="videoInput" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover opacity-[0.01] pointer-events-none"></video>
+        <canvas id="outputCanvas" class="relative z-[1] w-full h-full block"></canvas>
 
         <!-- Barra Superior de Telemetria -->
-        <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none gap-2">
-          <div class="bg-slate-950/80 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded-lg flex items-center gap-2">
+        <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none gap-2 z-10">
+          <div class="bg-slate-950/80 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded-lg flex items-center gap-2 shrink-0">
             <span class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 font-bold">Movimento</span>
             <span id="motionReadout" class="text-xs sm:text-sm font-mono font-bold text-emerald-400">0%</span>
           </div>
-          <div class="bg-slate-950/80 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] text-slate-300 font-medium truncate">
-            Arraste o quadrado azul para focar
+          <div id="activeLensBadge" class="bg-slate-950/80 backdrop-blur-sm border border-slate-700/80 px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] text-sky-300 font-semibold truncate">
+            Detectando lentes...
           </div>
         </div>
 
         <!-- Barra de Nível de Movimento -->
-        <div class="absolute bottom-2.5 left-2.5 right-2.5 pointer-events-none">
+        <div class="absolute bottom-2.5 left-2.5 right-2.5 pointer-events-none z-10">
           <div class="w-full h-2 bg-slate-900/90 rounded-full overflow-hidden border border-slate-700/70">
             <div id="motionBar" class="h-full bg-emerald-500 transition-all duration-75" style="width: 0%;"></div>
           </div>
@@ -231,8 +233,14 @@
   </div>
 
   <script>
+    // Estado Global do Aplicativo QAP Total (Build 1.0)
     const state = {
-      facingMode: 'environment',
+      videoDevices: [],
+      currentDeviceIndex: 0,
+      isMirrorView: false,
+      hwZoomSupported: false,
+      hwZoomMin: 1.0,
+      hwZoomMax: 1.0,
       stream: null,
       isCountingDown: false,
       countdownTimer: null,
@@ -259,6 +267,7 @@
     const statusSubtitle = document.getElementById('statusSubtitle');
     const motionReadout = document.getElementById('motionReadout');
     const motionBar = document.getElementById('motionBar');
+    const activeLensBadge = document.getElementById('activeLensBadge');
 
     const countdownOverlay = document.getElementById('countdownOverlay');
     const countdownNumber = document.getElementById('countdownNumber');
@@ -268,7 +277,7 @@
     const btnArmToggle = document.getElementById('btnArmToggle');
     const btnArmText = document.getElementById('btnArmText');
     const btnCancelCountdown = document.getElementById('btnCancelCountdown');
-    const btnSwitchCam = document.getElementById('btnSwitchCam');
+    const lensButtonsContainer = document.getElementById('lensButtonsContainer');
     const btnRetryCam = document.getElementById('btnRetryCam');
 
     const sensitivitySlider = document.getElementById('sensitivitySlider');
@@ -286,6 +295,9 @@
     const alarmTimestamp = document.getElementById('alarmTimestamp');
     const btnDisarmAlarm = document.getElementById('btnDisarmAlarm');
 
+    // =========================================================
+    // REDIMENSIONAMENTO RESPONSIVO DO CANVAS
+    // =========================================================
     function syncCanvasResolution() {
       const rect = viewport.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
@@ -304,6 +316,9 @@
     resizeObserver.observe(viewport);
     window.addEventListener('orientationchange', () => setTimeout(syncCanvasResolution, 150));
 
+    // =========================================================
+    // MOTOR DE ÁUDIO DE ALTA POTÊNCIA (10 ALARMES)
+    // =========================================================
     let audioCtx = null;
     let alarmInterval = null;
     let activeNodes = [];
@@ -494,37 +509,194 @@
       }
     });
 
-    async function startCamera() {
+    // =========================================================
+    // DESCOBERTA DE TODAS AS CÂMERAS (TRASEIRA E FRONTAL APENAS)
+    // =========================================================
+    function formatCameraLensName(device, index) {
+      const raw = (device.label || '').toLowerCase();
+      const isFront = raw.includes('front') || raw.includes('user') || raw.includes('frontal') || raw.includes('selfie');
+      const sideName = isFront ? 'Frontal' : 'Traseira';
+
+      const sameSideDevices = state.videoDevices.filter(d => {
+        const lbl = (d.label || '').toLowerCase();
+        const front = lbl.includes('front') || lbl.includes('user') || lbl.includes('frontal') || lbl.includes('selfie');
+        return isFront ? front : !front;
+      });
+
+      if (sameSideDevices.length > 1) {
+        const pos = sameSideDevices.findIndex(d => d.deviceId === device.deviceId);
+        return `${sideName} ${pos !== -1 ? pos + 1 : index + 1}`;
+      }
+
+      return sideName;
+    }
+
+    function renderLensSelectorButtons() {
+      lensButtonsContainer.innerHTML = '';
+
+      state.videoDevices.forEach((dev, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === state.currentDeviceIndex;
+        const label = formatCameraLensName(dev, idx);
+        btn.className = isActive
+          ? 'px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 shrink-0 transition shadow-sm'
+          : 'px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800 shrink-0 transition';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          if (state.currentDeviceIndex !== idx) {
+            state.currentDeviceIndex = idx;
+            startCamera(dev.deviceId);
+          }
+        });
+        lensButtonsContainer.appendChild(btn);
+      });
+    }
+
+    async function configureHardwareZoom(track) {
+      state.hwZoomSupported = false;
+      state.hwZoomMin = 1.0;
+      state.hwZoomMax = 1.0;
+
+      if (!track || typeof track.getCapabilities !== 'function') {
+        zoomSlider.min = '1.0';
+        zoomSlider.max = '4.0';
+        if (state.zoom < 1.0) state.zoom = 1.0;
+        zoomSlider.value = state.zoom.toFixed(1);
+        zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
+        return;
+      }
+
+      try {
+        const caps = track.getCapabilities();
+        if (caps && caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+          state.hwZoomSupported = true;
+          state.hwZoomMin = caps.zoom.min;
+          state.hwZoomMax = Math.min(8.0, caps.zoom.max);
+          zoomSlider.min = state.hwZoomMin.toFixed(1);
+          zoomSlider.max = Math.max(4.0, state.hwZoomMax).toFixed(1);
+
+          const settings = track.getSettings ? track.getSettings() : {};
+          state.zoom = typeof settings.zoom === 'number' ? settings.zoom : 1.0;
+          zoomSlider.value = state.zoom.toFixed(1);
+          zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
+        } else {
+          zoomSlider.min = '1.0';
+          zoomSlider.max = '4.0';
+          if (state.zoom < 1.0) state.zoom = 1.0;
+          zoomSlider.value = state.zoom.toFixed(1);
+          zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
+        }
+      } catch (_) {}
+    }
+
+    async function applyHardwareOrDigitalZoom(newZoom) {
+      state.zoom = newZoom;
+      zoomSlider.value = newZoom.toFixed(1);
+      zoomValue.textContent = `${newZoom.toFixed(1)}x`;
+      state.prevGrayFrame = null;
+
+      if (state.hwZoomSupported && state.stream) {
+        const track = state.stream.getVideoTracks()[0];
+        if (track && typeof track.applyConstraints === 'function') {
+          const clampedHw = Math.max(state.hwZoomMin, Math.min(state.hwZoomMax, newZoom));
+          try {
+            await track.applyConstraints({ advanced: [{ zoom: clampedHw }] });
+          } catch (_) {}
+        }
+      }
+    }
+
+    async function discoverAllCameras(activeDeviceId = null) {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        state.videoDevices = videoInputs;
+
+        if (videoInputs.length > 0) {
+          if (activeDeviceId) {
+            const foundIdx = videoInputs.findIndex(d => d.deviceId === activeDeviceId);
+            if (foundIdx !== -1) state.currentDeviceIndex = foundIdx;
+          } else {
+            const rearIdx = videoInputs.findIndex(d => {
+              const lbl = (d.label || '').toLowerCase();
+              return lbl.includes('back') || lbl.includes('rear') || lbl.includes('environment') || lbl.includes('0');
+            });
+            state.currentDeviceIndex = rearIdx !== -1 ? rearIdx : 0;
+          }
+          updateCameraLabels();
+          renderLensSelectorButtons();
+        }
+      } catch (_) {}
+    }
+
+    function updateCameraLabels() {
+      const total = state.videoDevices.length;
+      if (total === 0) {
+        activeLensBadge.textContent = 'Traseira';
+        return;
+      }
+      const idx = state.currentDeviceIndex;
+      const currentDev = state.videoDevices[idx];
+      const friendlyName = formatCameraLensName(currentDev, idx);
+      activeLensBadge.textContent = `${friendlyName} [${idx + 1}/${total}]`;
+    }
+
+    async function startCamera(targetDeviceId = null) {
       cameraErrorOverlay.classList.add('hidden');
       if (state.stream) {
         state.stream.getTracks().forEach(t => t.stop());
       }
+
       try {
-        const constraints = {
-          audio: false,
-          video: {
-            facingMode: { ideal: state.facingMode },
+        let videoConstraints;
+        if (targetDeviceId) {
+          videoConstraints = {
+            deviceId: { exact: targetDeviceId },
             width: { ideal: 1280 },
             height: { ideal: 720 }
-          }
-        };
-        state.stream = await navigator.mediaDevices.getUserMedia(constraints);
+          };
+        } else {
+          videoConstraints = {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          };
+        }
+
+        state.stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: videoConstraints
+        });
+
         video.srcObject = state.stream;
         await video.play();
+
+        const track = state.stream.getVideoTracks()[0];
+        const settings = track ? track.getSettings() : {};
+        const activeId = settings.deviceId || targetDeviceId;
+
+        await configureHardwareZoom(track);
+        await discoverAllCameras(activeId);
+
+        const currentDev = state.videoDevices[state.currentDeviceIndex];
+        const labelLower = ((currentDev && currentDev.label) || '').toLowerCase();
+        state.isMirrorView = settings.facingMode === 'user' ||
+          labelLower.includes('front') ||
+          labelLower.includes('frontal') ||
+          labelLower.includes('selfie');
+
         state.prevGrayFrame = null;
         syncCanvasResolution();
       } catch (err) {
-        cameraErrorText.textContent = 'Permissão de câmera negada ou dispositivo indisponível.';
+        cameraErrorText.textContent = 'Permissão de câmera negada ou lente indisponível.';
         cameraErrorOverlay.classList.remove('hidden');
       }
     }
 
-    btnSwitchCam.addEventListener('click', () => {
-      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-      startCamera();
+    btnRetryCam.addEventListener('click', () => {
+      const dev = state.videoDevices[state.currentDeviceIndex];
+      startCamera(dev ? dev.deviceId : null);
     });
-
-    btnRetryCam.addEventListener('click', () => startCamera());
 
     const procCanvas = document.createElement('canvas');
     const procW = 160;
@@ -554,13 +726,18 @@
           baseCropH = vw / canvasRatio;
         }
 
-        const cropW = baseCropW / state.zoom;
-        const cropH = baseCropH / state.zoom;
+        // Se o zoom de hardware já está aplicando o fator, aplica crop digital apenas para excedente
+        const effectiveDigitalZoom = state.hwZoomSupported
+          ? (state.zoom > state.hwZoomMax ? state.zoom / state.hwZoomMax : 1.0)
+          : Math.max(1.0, state.zoom);
+
+        const cropW = baseCropW / effectiveDigitalZoom;
+        const cropH = baseCropH / effectiveDigitalZoom;
         const cropX = (vw - cropW) / 2;
         const cropY = (vh - cropH) / 2;
 
         ctx.save();
-        if (state.facingMode === 'user') {
+        if (state.isMirrorView) {
           ctx.translate(cw, 0);
           ctx.scale(-1, 1);
         }
@@ -568,7 +745,7 @@
         ctx.restore();
 
         procCtx.save();
-        if (state.facingMode === 'user') {
+        if (state.isMirrorView) {
           procCtx.translate(procW, 0);
           procCtx.scale(-1, 1);
         }
@@ -722,9 +899,8 @@
     });
 
     zoomSlider.addEventListener('input', (e) => {
-      state.zoom = parseFloat(e.target.value);
-      zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
-      state.prevGrayFrame = null;
+      const val = parseFloat(e.target.value);
+      applyHardwareOrDigitalZoom(val);
     });
 
     btnCenterFocus.addEventListener('click', () => {
@@ -900,8 +1076,11 @@
 
     btnDisarmAlarm.addEventListener('click', () => disarmSystem());
 
-    startCamera();
-    requestAnimationFrame(processFrameLoop);
+    window.onload = function () {
+      startCamera();
+      requestAnimationFrame(processFrameLoop);
+    };
   </script>
 </body>
 </html>
+```
