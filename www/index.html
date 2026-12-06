@@ -20,6 +20,18 @@
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       overscroll-behavior: none;
     }
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    .safe-modal-padding {
+      padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
+      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+    }
     input[type="range"] {
       -webkit-appearance: none;
       width: 100%;
@@ -75,12 +87,11 @@
   </header>
 
   <!-- Container Principal Responsivo -->
-  <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 flex flex-col lg:grid lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
+  <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 pb-6 flex flex-col lg:grid lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
 
     <!-- Coluna Esquerda: Visor da Câmera -->
     <section class="lg:col-span-7 xl:col-span-8 flex flex-col justify-center">
-      <div id="cameraViewport" class="relative w-full aspect-[4/3] sm:aspect-video max-h-[54dvh] sm:max-h-[62dvh] lg:max-h-[78dvh] bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl touch-none">
-        <!-- Vídeo oculto porém ativo para compatibilidade mobile -->
+      <div id="cameraViewport" class="relative w-full aspect-[4/3] sm:aspect-video max-h-[50dvh] sm:max-h-[60dvh] lg:max-h-[76dvh] bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl touch-none">
         <video id="videoInput" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none"></video>
         <canvas id="outputCanvas" class="w-full h-full block"></canvas>
 
@@ -135,7 +146,6 @@
 
       <!-- Ajustes de Sensibilidade, Foco e Zoom -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3.5">
-        <!-- Sensibilidade -->
         <div>
           <div class="flex justify-between items-center mb-1">
             <label for="sensitivitySlider" class="text-xs font-bold uppercase tracking-wider text-slate-300">Sensibilidade</label>
@@ -144,7 +154,6 @@
           <input id="sensitivitySlider" type="range" min="10" max="98" value="75" />
         </div>
 
-        <!-- Tamanho do Foco (ROI) -->
         <div>
           <div class="flex justify-between items-center mb-1">
             <label for="focusSizeSlider" class="text-xs font-bold uppercase tracking-wider text-slate-300">Tamanho da Área de Foco</label>
@@ -153,7 +162,6 @@
           <input id="focusSizeSlider" type="range" min="15" max="100" value="60" />
         </div>
 
-        <!-- Zoom Digital -->
         <div>
           <div class="flex justify-between items-center mb-1">
             <label for="zoomSlider" class="text-xs font-bold uppercase tracking-wider text-slate-300">Zoom Óptico/Digital</label>
@@ -187,7 +195,6 @@
           <option value="9">10. Pânico Total (Varredura Extrema)</option>
         </select>
 
-        <!-- Botão de Teste Toggle (1º clique ativa / 2º clique desativa) -->
         <button id="btnTestSound" class="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider border transition active:scale-[0.98] bg-slate-800 hover:bg-slate-700 text-sky-300 border-slate-700 flex items-center justify-center gap-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
@@ -199,8 +206,8 @@
   </main>
 
   <!-- Tela Cheia de Alarme Disparado -->
-  <div id="alarmTriggeredModal" class="hidden fixed inset-0 z-50 alarm-flash flex flex-col items-center justify-between p-6 sm:p-10 text-center no-select">
-    <div class="mt-4 sm:mt-8">
+  <div id="alarmTriggeredModal" class="hidden fixed inset-0 z-50 alarm-flash safe-modal-padding flex flex-col items-center justify-between text-center no-select">
+    <div class="mt-2 sm:mt-6">
       <span class="inline-block px-3 py-1 bg-black/40 border border-white/30 rounded-full text-xs font-extrabold uppercase tracking-widest text-white mb-3">
         QAP TOTAL • ALERTA DE INTRUSÃO (BUILD 1.0)
       </span>
@@ -218,15 +225,12 @@
       </div>
     </div>
 
-    <button id="btnDisarmAlarm" class="w-full max-w-md py-5 bg-white hover:bg-slate-100 text-red-700 font-black text-lg sm:text-xl uppercase tracking-wider rounded-2xl shadow-2xl active:scale-95 transition mb-4">
+    <button id="btnDisarmAlarm" class="w-full max-w-md py-5 bg-white hover:bg-slate-100 text-red-700 font-black text-lg sm:text-xl uppercase tracking-wider rounded-2xl shadow-2xl active:scale-95 transition mb-2">
       DESATIVAR ALARME
     </button>
   </div>
 
   <script>
-    // =========================================================
-    // ESTADO GLOBAL DO APLICATIVO QAP TOTAL (BUILD 1.0)
-    // =========================================================
     const state = {
       facingMode: 'environment',
       stream: null,
@@ -246,7 +250,6 @@
       wakeLock: null
     };
 
-    // Referências DOM
     const video = document.getElementById('videoInput');
     const canvas = document.getElementById('outputCanvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -283,9 +286,6 @@
     const alarmTimestamp = document.getElementById('alarmTimestamp');
     const btnDisarmAlarm = document.getElementById('btnDisarmAlarm');
 
-    // =========================================================
-    // REDIMENSIONAMENTO RESPONSIVO AUTOMÁTICO
-    // =========================================================
     function syncCanvasResolution() {
       const rect = viewport.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
@@ -304,9 +304,6 @@
     resizeObserver.observe(viewport);
     window.addEventListener('orientationchange', () => setTimeout(syncCanvasResolution, 150));
 
-    // =========================================================
-    // MOTOR DE ÁUDIO DE ALTA POTÊNCIA (10 ALARMES SINTETIZADOS)
-    // =========================================================
     let audioCtx = null;
     let alarmInterval = null;
     let activeNodes = [];
@@ -469,9 +466,6 @@
       }
     }
 
-    // =========================================================
-    // BOTÃO TESTAR SOM (TOGGLE: 1º CLIQUE ATIVA / 2º DESATIVA)
-    // =========================================================
     btnTestSound.addEventListener('click', () => {
       if (!state.isTestingSound) {
         state.isTestingSound = true;
@@ -500,9 +494,6 @@
       }
     });
 
-    // =========================================================
-    // CONTROLE DA CÂMERA E PROCESSAMENTO DE MOVIMENTO + RASTREIO
-    // =========================================================
     async function startCamera() {
       cameraErrorOverlay.classList.add('hidden');
       if (state.stream) {
@@ -535,7 +526,6 @@
 
     btnRetryCam.addEventListener('click', () => startCamera());
 
-    // Canvas auxiliar reduzido para análise rápida de pixels
     const procCanvas = document.createElement('canvas');
     const procW = 160;
     const procH = 120;
@@ -551,7 +541,6 @@
         const cw = canvas.width;
         const ch = canvas.height;
 
-        // Cálculo de corte com Zoom Digital mantendo proporção
         const vw = video.videoWidth;
         const vh = video.videoHeight;
         const videoRatio = vw / vh;
@@ -570,7 +559,6 @@
         const cropX = (vw - cropW) / 2;
         const cropY = (vh - cropH) / 2;
 
-        // 1. Desenha o vídeo principal no canvas visível
         ctx.save();
         if (state.facingMode === 'user') {
           ctx.translate(cw, 0);
@@ -579,7 +567,6 @@
         ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cw, ch);
         ctx.restore();
 
-        // 2. Desenha quadro reduzido para detecção de movimento
         procCtx.save();
         if (state.facingMode === 'user') {
           procCtx.translate(procW, 0);
@@ -595,7 +582,6 @@
           currentGray[p] = (frameData[i] * 77 + frameData[i + 1] * 150 + frameData[i + 2] * 29) >> 8;
         }
 
-        // Coordenadas da Área de Foco (ROI) na grade 160x120
         const rx1 = Math.floor(state.roi.x * procW);
         const ry1 = Math.floor(state.roi.y * procH);
         const rx2 = Math.floor((state.roi.x + state.roi.w) * procW);
@@ -644,7 +630,6 @@
           motionReadout.className = 'text-xs sm:text-sm font-mono font-bold text-emerald-400';
         }
 
-        // 3. Efeito Visual de Rastreio de Movimento
         const scaleX = cw / procW;
         const scaleY = ch / procH;
 
@@ -672,7 +657,6 @@
           }
         }
 
-        // 4. Desenha a Área de Foco (ROI)
         const boxX = state.roi.x * cw;
         const boxY = state.roi.y * ch;
         const boxW = state.roi.w * cw;
@@ -701,7 +685,6 @@
         ctx.moveTo(boxX + boxW - cLen, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH - cLen);
         ctx.stroke();
 
-        // 5. Disparo do Sensor se Armado
         if (state.isArmed && !state.isAlarmTriggered) {
           if (isMoving) {
             state.consecutiveHits++;
@@ -717,9 +700,6 @@
       requestAnimationFrame(processFrameLoop);
     }
 
-    // =========================================================
-    // AJUSTES DE FOCO (ARRASTAR NA TELA E SLIDERS)
-    // =========================================================
     function updateRoiSize(sizePct) {
       const norm = sizePct / 100;
       const centerX = state.roi.x + state.roi.w / 2;
@@ -806,9 +786,6 @@
 
     viewport.addEventListener('touchend', () => { state.isDraggingRoi = false; });
 
-    // =========================================================
-    // LÓGICA DE TIMER DE 5 SEGUNDOS, ARMAR E DISPARO
-    // =========================================================
     async function requestScreenWakeLock() {
       try {
         if ('wakeLock' in navigator) {
@@ -923,7 +900,6 @@
 
     btnDisarmAlarm.addEventListener('click', () => disarmSystem());
 
-    // Inicialização
     startCamera();
     requestAnimationFrame(processFrameLoop);
   </script>
