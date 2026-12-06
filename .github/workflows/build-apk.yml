@@ -28,6 +28,7 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           set -e
+          rm -rf android capacitor.config.json capacitor.config.ts www
           mkdir -p www
           if [ -f index.html ]; then
             cp index.html www/index.html
