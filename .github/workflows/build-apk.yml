@@ -28,15 +28,27 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           set -e
+          FOUND_INDEX=""
+          for candidate in "www/index.html" "index.html" "./www/index.html" "./index.html"; do
+            if [ -f "$candidate" ]; then
+              FOUND_INDEX="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$FOUND_INDEX" ]; then
+            FOUND_INDEX=$(find . -maxdepth 4 -iname "index.html" -not -path "./node_modules/*" -not -path "./android/*" | head -n 1)
+          fi
+
+          if [ -n "$FOUND_INDEX" ]; then
+            cp "$FOUND_INDEX" /tmp/qap_index.html
+          else
+            echo "<h1>QAP Total - index.html nao encontrado no repositorio</h1>" > /tmp/qap_index.html
+          fi
+
           rm -rf android capacitor.config.json capacitor.config.ts www
           mkdir -p www
-
-          FOUND_INDEX=$(find . -maxdepth 3 -name "index.html" -not -path "./node_modules/*" -not -path "./android/*" -not -path "./www/*" | head -n 1)
-          if [ -n "$FOUND_INDEX" ]; then
-            cp "$FOUND_INDEX" www/index.html
-          else
-            echo "<h1>QAP Total - index.html nao encontrado na raiz</h1>" > www/index.html
-          fi
+          cp /tmp/qap_index.html www/index.html
 
           npm init -y >/dev/null 2>&1
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
