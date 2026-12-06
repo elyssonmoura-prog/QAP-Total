@@ -43,7 +43,7 @@ jobs:
           if [ -n "$FOUND_INDEX" ]; then
             cp "$FOUND_INDEX" /tmp/qap_index.html
           else
-            echo "<h1>QAP Total - index.html nao encontrado no repositorio</h1>" > /tmp/qap_index.html
+            echo "<h1>QAP Total - index.html nao encontrado</h1>" > /tmp/qap_index.html
           fi
 
           rm -rf android capacitor.config.json capacitor.config.ts www
@@ -56,7 +56,55 @@ jobs:
           npx cap add android
 
           cat << 'EOF' > fix_android.py
+          import json
           from pathlib import Path
+
+          cap_cfg = Path("capacitor.config.json")
+          if cap_cfg.exists():
+              cfg = json.loads(cap_cfg.read_text(encoding="utf-8"))
+              cfg["webDir"] = "www"
+              cfg["server"] = {
+                  "androidScheme": "https",
+                  "cleartext": True
+              }
+              cap_cfg.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+
+          html_file = Path("www/index.html")
+          if html_file.exists():
+              h = html_file.read_text(encoding="utf-8")
+              h = h.replace('<script src="https://cdn.tailwindcss.com"></script>', '')
+              base_css = """
+          <style>
+            html, body { background: #090d16 !important; color: #f8fafc !important; min-height: 100vh; }
+            header { background: #0f172a; border-bottom: 1px solid #1e293b; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+            #lensSelectorBar { background: #020617; border-bottom: 1px solid #1e293b; padding: 8px 14px; display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+            #lensButtonsContainer { display: flex; gap: 6px; }
+            #lensButtonsContainer button { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; }
+            main { display: flex; flex-direction: column; gap: 12px; padding: 12px; max-width: 1200px; margin: 0 auto; }
+            #cameraViewport { position: relative; width: 100%; aspect-ratio: 4/3; max-height: 52vh; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid #1e293b; }
+            #outputCanvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
+            section > button, section > div { margin-bottom: 10px; }
+            .bg-slate-900, .bg-slate-950 { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 12px; }
+            select { width: 100%; background: #020617; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 13px; }
+            button { cursor: pointer; }
+            #btnArmToggle { width: 100%; padding: 14px; border-radius: 14px; font-weight: 800; font-size: 14px; text-transform: uppercase; background: #059669; color: #fff; border: none; }
+            #btnTestSound, #btnCenterFocus { width: 100%; padding: 11px; border-radius: 10px; font-weight: 700; font-size: 12px; text-transform: uppercase; background: #1e293b; color: #7dd3fc; border: 1px solid #334155; }
+            .hidden { display: none !important; }
+            .fixed { position: fixed; inset: 0; z-index: 50; }
+            .flex { display: flex; }
+            .flex-col { flex-direction: column; }
+            .items-center { align-items: center; }
+            .justify-center { justify-content: center; }
+            .justify-between { justify-content: space-between; }
+            .text-center { text-align: center; }
+            .text-white { color: #fff; }
+            .font-bold { font-weight: 700; }
+            .font-black { font-weight: 900; }
+            .uppercase { text-transform: uppercase; }
+          </style>
+          """
+              h = h.replace("</head>", base_css + "\n</head>", 1)
+              html_file.write_text(h, encoding="utf-8")
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           if manifest.exists():
