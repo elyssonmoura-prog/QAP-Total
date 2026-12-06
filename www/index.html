@@ -761,6 +761,7 @@
     const state = {
       videoDevices: [],
       currentDeviceIndex: 0,
+      currentFacingMode: 'environment',
       isMirrorView: false,
       hwZoomSupported: false,
       hwZoomMin: 1.0,
@@ -1038,23 +1039,48 @@
     // =========================================================
     // LENTES (TRASEIRA E FRONTAL APENAS)
     // =========================================================
-    function formatCameraLensName(device, index) {
+    function isFrontDevice(device) {
       const raw = (device.label || '').toLowerCase();
-      const isFront = raw.includes('front') || raw.includes('user') || raw.includes('frontal') || raw.includes('selfie');
+      return raw.includes('front') || raw.includes('user') || raw.includes('frontal') || raw.includes('selfie');
+    }
+
+    function formatCameraLensName(device, index) {
+      const isFront = isFrontDevice(device);
       const sideName = isFront ? 'Frontal' : 'Traseira';
 
-      const sameSideDevices = state.videoDevices.filter(d => {
-        const lbl = (d.label || '').toLowerCase();
-        const front = lbl.includes('front') || lbl.includes('user') || lbl.includes('frontal') || lbl.includes('selfie');
-        return isFront ? front : !front;
-      });
-
+      const sameSideDevices = state.videoDevices.filter(d => isFrontDevice(d) === isFront);
       if (sameSideDevices.length > 1) {
         const pos = sameSideDevices.findIndex(d => d.deviceId === device.deviceId);
         return `${sideName} ${pos !== -1 ? pos + 1 : index + 1}`;
       }
 
       return sideName;
+    }
+
+    function renderFallbackLenses() {
+      lensButtonsContainer.innerHTML = '';
+      const fallbacks = [
+        { label: 'Traseira', facingMode: 'environment' },
+        { label: 'Frontal', facingMode: 'user' }
+      ];
+
+      fallbacks.forEach((fb, i) => {
+        const btn = document.createElement('button');
+        const isActive = state.currentFacingMode === fb.facingMode || (i === 0 && !state.currentFacingMode);
+        btn.className = isActive ? 'lens-btn active' : 'lens-btn';
+        btn.textContent = fb.label;
+        btn.addEventListener('click', () => {
+          state.currentFacingMode = fb.facingMode;
+          lensButtonsContainer.querySelectorAll('button').forEach((b, idx) => {
+            b.className = idx === i ? 'lens-btn active' : 'lens-btn';
+          });
+          activeLensBadge.textContent = fb.label;
+          startCamera(null, fb.facingMode);
+        });
+        lensButtonsContainer.appendChild(btn);
+      });
+
+      activeLensBadge.textContent = state.currentFacingMode === 'user' ? 'Frontal' : 'Traseira';
     }
 
     function renderLensSelectorButtons() {
@@ -1069,7 +1095,9 @@
         btn.addEventListener('click', () => {
           if (state.currentDeviceIndex !== idx) {
             state.currentDeviceIndex = idx;
-            startCamera(dev.deviceId);
+            const facing = isFrontDevice(dev) ? 'user' : 'environment';
+            state.currentFacingMode = facing;
+            startCamera(dev.deviceId, facing);
           }
         });
         lensButtonsContainer.appendChild(btn);
@@ -1132,7 +1160,10 @@
 
     async function discoverAllCameras(activeDeviceId = null) {
       try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+          renderFallbackLenses();
+          return;
+        }
         const devices = await navigator.mediaDevices.enumerateDevices();
         const videoInputs = devices.filter(d => d.kind === 'videoinput');
         state.videoDevices = videoInputs;
@@ -1142,22 +1173,23 @@
             const foundIdx = videoInputs.findIndex(d => d.deviceId === activeDeviceId);
             if (foundIdx !== -1) state.currentDeviceIndex = foundIdx;
           } else {
-            const rearIdx = videoInputs.findIndex(d => {
-              const lbl = (d.label || '').toLowerCase();
-              return lbl.includes('back') || lbl.includes('rear') || lbl.includes('environment') || lbl.includes('0');
-            });
+            const rearIdx = videoInputs.findIndex(d => !isFrontDevice(d));
             state.currentDeviceIndex = rearIdx !== -1 ? rearIdx : 0;
           }
           updateCameraLabels();
           renderLensSelectorButtons();
+        } else {
+          renderFallbackLenses();
         }
-      } catch (_) {}
+      } catch (_) {
+        renderFallbackLenses();
+      }
     }
 
     function updateCameraLabels() {
       const total = state.videoDevices.length;
       if (total === 0) {
-        activeLensBadge.textContent = 'Traseira';
+        activeLensBadge.textContent = state.currentFacingMode === 'user' ? 'Frontal' : 'Traseira';
         return;
       }
       const idx = state.currentDeviceIndex;
@@ -1166,7 +1198,7 @@
       activeLensBadge.textContent = `${friendlyName} [${idx + 1}/${total}]`;
     }
 
-    async function startCamera(targetDeviceId = null) {
+    async function startCamera(targetDeviceId = null, preferredFacing = null) {
       cameraErrorOverlay.classList.add('hidden');
       if (state.stream) {
         state.stream.getTracks().forEach(t => t.stop());
@@ -1178,10 +1210,12 @@
         return;
       }
 
+      const facing = preferredFacing || state.currentFacingMode || 'environment';
+
       try {
         const videoConstraints = targetDeviceId
           ? { deviceId: { exact: targetDeviceId } }
-          : { facingMode: { ideal: 'environment' } };
+          : { facingMode: { ideal: facing } };
 
         state.stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
@@ -1199,15 +1233,14 @@
         await discoverAllCameras(activeId);
 
         const currentDev = state.videoDevices[state.currentDeviceIndex];
-        const labelLower = ((currentDev && currentDev.label) || '').toLowerCase();
         state.isMirrorView = settings.facingMode === 'user' ||
-          labelLower.includes('front') ||
-          labelLower.includes('frontal') ||
-          labelLower.includes('selfie');
+          facing === 'user' ||
+          (currentDev ? isFrontDevice(currentDev) : false);
 
         state.prevGrayFrame = null;
         syncCanvasResolution();
       } catch (err) {
+        renderFallbackLenses();
         cameraErrorText.textContent = 'Toque abaixo para liberar a permissão da câmera.';
         cameraErrorOverlay.classList.remove('hidden');
       }
@@ -1215,7 +1248,7 @@
 
     btnRetryCam.addEventListener('click', () => {
       const dev = state.videoDevices[state.currentDeviceIndex];
-      startCamera(dev ? dev.deviceId : null);
+      startCamera(dev ? dev.deviceId : null, state.currentFacingMode);
     });
 
     // =========================================================
@@ -1606,6 +1639,7 @@
     btnDisarmAlarm.addEventListener('click', () => disarmSystem());
 
     document.addEventListener('DOMContentLoaded', () => {
+      renderFallbackLenses();
       syncCanvasResolution();
       setTimeout(() => startCamera(), 300);
       requestAnimationFrame(processFrameLoop);
