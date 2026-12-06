@@ -2,70 +2,75 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>QAP Total — Sensor de Movimento (Build 1.0)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>QAP Total - Teste</title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100dvh;
-      background-color: #090d16;
-      color: #f8fafc;
-      font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      overscroll-behavior: none;
-    }
+    * { box-sizing: border-box; }
     body {
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      padding-left: env(safe-area-inset-left, 0px);
-      padding-right: env(safe-area-inset-right, 0px);
+      margin: 0;
+      padding: 16px;
+      padding-top: calc(16px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      background: #090d16;
+      color: #f8fafc;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .safe-modal-padding {
-      padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
-      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+    button {
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      border: 0;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #fff;
     }
-    input[type="range"] {
-      -webkit-appearance: none;
+    video {
       width: 100%;
-      height: 8px;
-      background: #1e293b;
-      border-radius: 6px;
-      outline: none;
+      max-height: 55vh;
+      background: #000;
+      border-radius: 10px;
     }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #38bdf8;
-      cursor: pointer;
-      border: 2px solid #0f172a;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
-    }
-    @keyframes alarmPulse {
-      0%, 100% { background-color: rgba(220, 38, 38, 0.92); }
-      50% { background-color: rgba(127, 29, 29, 0.96); }
-    }
-    .alarm-flash {
-      animation: alarmPulse 0.45s infinite;
-    }
-    .no-select {
-      user-select: none;
-      -webkit-user-select: none;
+    #log {
+      font-size: 13px;
+      color: #94a3b8;
+      white-space: pre-wrap;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
     }
   </style>
 </head>
-<body class="flex flex-col min-h-[100dvh] w-full overflow-x-hidden">
+<body>
+  <h2>QAP Total — Teste de Renderização</h2>
+  <button id="btnStart">Iniciar Câmera</button>
+  <video id="cam" autoplay playsinline muted></video>
+  <div id="log">Aguardando clique...</div>
 
-  <!-- Cabeçalho -->
-  <header class="w-full bg-slate-900/95 border-b border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
-    <div class="flex items-center gap-
+  <script>
+    const btnStart = document.getElementById('btnStart');
+    const cam = document.getElementById('cam');
+    const log = document.getElementById('log');
+
+    function writeLog(msg) {
+      log.textContent += '\n' + msg;
+    }
+
+    btnStart.addEventListener('click', async () => {
+      writeLog('Solicitando câmera...');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        cam.srcObject = stream;
+        writeLog('Câmera ativa.');
+      } catch (err) {
+        writeLog('Erro: ' + (err && err.message ? err.message : err));
+      }
+    });
+  </script>
+</body>
+</html>
