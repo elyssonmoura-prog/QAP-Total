@@ -1058,7 +1058,6 @@
         { audio: false, video: true }
       ];
 
-      // Se já conhecemos mais de um deviceId e o usuário alternou, tenta também por deviceId
       if (state.videoDeviceIds.length > 1) {
         const targetId = state.videoDeviceIds[state.currentDeviceIndex % state.videoDeviceIds.length];
         if (targetId) {
@@ -1142,7 +1141,7 @@
     });
 
     // =========================================================
-    // PROCESSAMENTO DE VÍDEO E RASTREAMENTO SUAVIZADO (SEM FLICKER)
+    // PROCESSAMENTO DE VÍDEO E DETECÇÃO DE ALTA SENSIBILIDADE
     // =========================================================
     const procCanvas = document.createElement('canvas');
     const procW = 160;
@@ -1215,7 +1214,8 @@
             const rx2 = Math.floor((state.roi.x + state.roi.w) * procW);
             const ry2 = Math.floor((state.roi.y + state.roi.h) * procH);
 
-            const pixelDiffThreshold = Math.max(12, Math.round(72 - (state.sensitivity * 0.6)));
+            // Alta sensibilidade: detecta pequenas variações de luminância entre quadros
+            const pixelDiffThreshold = Math.max(4, Math.round(28 - (state.sensitivity * 0.24)));
             let changedPixels = 0;
             const totalRoiPixels = Math.max(1, (rx2 - rx1) * (ry2 - ry1));
 
@@ -1233,9 +1233,7 @@
                     if (x > maxX) maxX = x;
                     if (y < minY) minY = y;
                     if (y > maxY) maxY = y;
-                    if ((x + y) % 2 === 0) {
-                      activePoints.push({ x, y });
-                    }
+                    activePoints.push({ x, y });
                   }
                 }
               }
@@ -1243,12 +1241,13 @@
 
             state.prevGrayFrame = currentGray;
 
-            const motionRatio = Math.min(100, Math.round((changedPixels / totalRoiPixels) * 350));
+            // Ganho ampliado para refletir até movimentos mínimos no medidor
+            const motionRatio = Math.min(100, Math.max(changedPixels > 0 ? 1 : 0, Math.round((changedPixels / totalRoiPixels) * 650)));
             motionReadout.textContent = `${motionRatio}%`;
             motionBar.style.width = `${motionRatio}%`;
 
-            const triggerThreshold = Math.max(4, Math.round(45 - (state.sensitivity * 0.4)));
-            const isMoving = motionRatio >= triggerThreshold && changedPixels > 6;
+            const triggerThreshold = Math.max(1, Math.round(14 - (state.sensitivity * 0.13)));
+            const isMoving = motionRatio >= triggerThreshold && changedPixels >= 2;
 
             if (isMoving || state.isAlarmTriggered) {
               motionBar.classList.add('alert');
@@ -1273,7 +1272,7 @@
             }
 
             // Suavização temporal e interpolação da caixa de rastreamento (elimina flickering)
-            if (activePoints.length > 2 && maxX >= minX && maxY >= minY) {
+            if (activePoints.length >= 2 && maxX >= minX && maxY >= minY) {
               const targetX = minX * scaleX;
               const targetY = minY * scaleY;
               const targetW = Math.max(24, (maxX - minX + 1) * scaleX);
@@ -1368,7 +1367,7 @@
             if (state.isArmed && !state.isAlarmTriggered) {
               if (isMoving) {
                 state.consecutiveHits++;
-                if (state.consecutiveHits >= 2) {
+                if (state.consecutiveHits >= 1) {
                   triggerAlarm();
                 }
               } else {
