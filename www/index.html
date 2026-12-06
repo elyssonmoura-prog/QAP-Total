@@ -2,74 +2,1613 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>QAP Total - Teste</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>QAP Total — Sensor de Movimento (Build 1.0)</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
-      padding: 16px;
-      padding-top: calc(16px + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-      background: #090d16;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #090d16;
       color: #f8fafc;
-      font-family: sans-serif;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Cabeçalho */
+    header {
+      width: 100%;
+      background-color: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: #64748b;
+      flex-shrink: 0;
+      transition: background-color 0.2s;
+    }
+
+    .status-dot.amber {
+      background-color: #fbbf24;
+      animation: pulseDot 1s infinite;
+    }
+
+    .status-dot.emerald {
+      background-color: #34d399;
+      animation: pulseDot 1s infinite;
+    }
+
+    .status-dot.rose {
+      background-color: #f43f5e;
+      animation: pulseDot 0.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.18); }
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .build-badge {
+      font-size: 10px;
+      font-family: monospace;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: #082f49;
+      color: #7dd3fc;
+      border: 1px solid rgba(7, 89, 133, 0.7);
+    }
+
+    .status-subtitle {
+      margin: 3px 0 0 0;
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Barra de Lentes */
+    #lensSelectorBar {
+      width: 100%;
+      background-color: #020617;
+      border-bottom: 1px solid #1e293b;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .lens-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    #lensButtonsContainer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lens-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background-color: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .lens-btn.active {
+      background-color: #38bdf8;
+      color: #020617;
+      border-color: #38bdf8;
+    }
+
+    /* Layout Principal */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 1024px) {
+      main {
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        padding: 20px;
+        gap: 20px;
+      }
+    }
+
+    .col-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .col-right {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    button {
-      padding: 14px;
-      font-size: 16px;
-      font-weight: 700;
-      border: 0;
-      border-radius: 10px;
-      background: #0284c7;
-      color: #fff;
-    }
-    video {
+
+    /* Visor da Câmera */
+    #cameraViewport {
+      position: relative;
       width: 100%;
-      max-height: 55vh;
-      background: #000;
-      border-radius: 10px;
+      aspect-ratio: 4 / 3;
+      max-height: 50vh;
+      max-height: 50dvh;
+      background-color: #000000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      touch-action: none;
     }
-    #log {
-      font-size: 13px;
-      color: #94a3b8;
-      white-space: pre-wrap;
-      background: #0f172a;
-      padding: 10px;
+
+    @media (min-width: 1024px) {
+      #cameraViewport {
+        aspect-ratio: 16 / 9;
+        max-height: 75dvh;
+      }
+    }
+
+    #videoInput {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.01;
+      pointer-events: none;
+    }
+
+    #outputCanvas {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-pill {
+      background-color: rgba(2, 6, 23, 0.84);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      padding: 5px 10px;
       border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .hud-pill-label {
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    #motionReadout {
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 13px;
+      color: #34d399;
+    }
+
+    #motionReadout.alert {
+      color: #fb7185;
+    }
+
+    #activeLensBadge {
+      color: #7dd3fc;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background-color: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    #motionBar {
+      height: 100%;
+      width: 0%;
+      background-color: #10b981;
+      transition: width 0.08s linear;
+    }
+
+    #motionBar.alert {
+      background-color: #f43f5e;
+    }
+
+    /* Overlays do Visor */
+    .viewport-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      z-index: 25;
+    }
+
+    .countdown-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #fbbf24;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    #countdownNumber {
+      font-size: 64px;
+      font-weight: 900;
+      color: #ffffff;
+      font-family: monospace;
+      line-height: 1;
+    }
+
+    .countdown-hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 8px;
+    }
+
+    /* Cartões de Controle */
+    .card {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+    }
+
+    .control-val {
+      font-size: 12px;
+      font-family: monospace;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 6px;
+      outline: none;
+      margin: 4px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+    }
+
+    select {
+      width: 100%;
+      background-color: #020617;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .badge-max {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    /* Botões */
+    .btn {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-arm {
+      padding: 15px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      background-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35);
+    }
+
+    .btn-arm.counting {
+      background-color: #d97706;
+    }
+
+    .btn-arm.armed {
+      background-color: #e11d48;
+    }
+
+    .btn-secondary {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+
+    .btn-sound {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      background-color: #1e293b;
+      color: #7dd3fc;
+      border: 1px solid #334155;
+    }
+
+    .btn-sound.active {
+      background-color: #d97706;
+      color: #ffffff;
+      border-color: #fbbf24;
+    }
+
+    .btn-small {
+      width: auto;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-top: 14px;
+      background-color: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+
+    .btn-retry {
+      width: auto;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    /* Modal de Alarme Disparado */
+    @keyframes alarmFlashBg {
+      0%, 100% { background-color: rgba(220, 38, 38, 0.94); }
+      50% { background-color: rgba(127, 29, 29, 0.97); }
+    }
+
+    #alarmTriggeredModal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      animation: alarmFlashBg 0.45s infinite;
+      padding-top: calc(24px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(20px + env(safe-area-inset-left, 0px));
+      padding-right: calc(20px + env(safe-area-inset-right, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .alarm-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      background-color: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .alarm-heading {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 900;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    #alarmTimestamp {
+      margin: 10px 0 0 0;
+      font-size: 14px;
+      font-family: monospace;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .alarm-pulse-ring {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.18);
+      border: 4px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseDot 0.7s infinite;
+    }
+
+    #btnDisarmAlarm {
+      width: 100%;
+      max-width: 420px;
+      padding: 18px;
+      background-color: #ffffff;
+      color: #b91c1c;
+      font-size: 18px;
+      font-weight: 900;
+      border-radius: 16px;
+      border: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <h2>QAP Total — Teste de Renderização</h2>
-  <button id="btnStart">Iniciar Câmera</button>
-  <video id="cam" autoplay playsinline muted></video>
-  <div id="log">Aguardando clique...</div>
+
+  <!-- Cabeçalho -->
+  <header>
+    <div class="header-left">
+      <div id="statusDot" class="status-dot"></div>
+      <div style="min-width: 0;">
+        <div class="title-row">
+          <h1 class="app-title">QAP Total</h1>
+          <span class="build-badge">Build 1.0</span>
+        </div>
+        <p id="statusSubtitle" class="status-subtitle">Sistema em Espera</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de Seleção de Lentes (Traseira / Frontal) -->
+  <div id="lensSelectorBar">
+    <span class="lens-label">Lentes:</span>
+    <div id="lensButtonsContainer"></div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main>
+    <!-- Visor da Câmera -->
+    <section class="col-left">
+      <div id="cameraViewport">
+        <video id="videoInput" autoplay playsinline muted></video>
+        <canvas id="outputCanvas"></canvas>
+
+        <!-- Telemetria Superior -->
+        <div class="hud-top">
+          <div class="hud-pill">
+            <span class="hud-pill-label">Movimento</span>
+            <span id="motionReadout">0%</span>
+          </div>
+          <div id="activeLensBadge" class="hud-pill">
+            Detectando lentes...
+          </div>
+        </div>
+
+        <!-- Barra de Nível Inferior -->
+        <div class="hud-bottom">
+          <div class="bar-track">
+            <div id="motionBar"></div>
+          </div>
+        </div>
+
+        <!-- Contagem Regressiva -->
+        <div id="countdownOverlay" class="viewport-overlay hidden">
+          <span class="countdown-title">Armando Sensor em</span>
+          <div id="countdownNumber">5</div>
+          <p class="countdown-hint">Afaste-se da área de escaneamento</p>
+          <button id="btnCancelCountdown" class="btn btn-small">Cancelar</button>
+        </div>
+
+        <!-- Erro / Permissão da Câmera -->
+        <div id="cameraErrorOverlay" class="viewport-overlay hidden">
+          <p id="cameraErrorText" style="font-size: 13px; color: #fb7185; font-weight: 600; margin: 0 0 12px 0;">
+            Não foi possível acessar a câmera.
+          </p>
+          <button id="btnRetryCam" class="btn btn-retry">Ativar / Tentar Novamente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel de Controles -->
+    <section class="col-right">
+      <button id="btnArmToggle" class="btn btn-arm">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span id="btnArmText">Ativar Sensor (Timer 5s)</span>
+      </button>
+
+      <div class="card">
+        <div class="control-group">
+          <div class="control-header">
+            <label for="sensitivitySlider" class="control-label">Sensibilidade</label>
+            <span id="sensitivityValue" class="control-val">75%</span>
+          </div>
+          <input id="sensitivitySlider" type="range" min="10" max="98" value="75" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="focusSizeSlider" class="control-label">Tamanho da Área de Foco</label>
+            <span id="focusSizeValue" class="control-val">60%</span>
+          </div>
+          <input id="focusSizeSlider" type="range" min="15" max="100" value="60" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="zoomSlider" class="control-label">Zoom Óptico/Digital</label>
+            <span id="zoomValue" class="control-val">1.0x</span>
+          </div>
+          <input id="zoomSlider" type="range" min="1.0" max="4.0" step="0.1" value="1.0" />
+        </div>
+
+        <button id="btnCenterFocus" class="btn btn-secondary">
+          Centralizar Área de Foco
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="control-header">
+          <label for="alarmSelect" class="control-label">Tipo de Alarme Sonoro</label>
+          <span class="badge-max">VOLUME MÁX</span>
+        </div>
+
+        <select id="alarmSelect">
+          <option value="0">01. Sirene Policial Tática (Hi-Lo)</option>
+          <option value="1">02. Alarme Nuclear / Ataque Aéreo</option>
+          <option value="2">03. Buzina Marítima Industrial</option>
+          <option value="3">04. Alerta Crítico de Perímetro (Pulsante)</option>
+          <option value="4">05. Sirene de Bombeiros / Emergência</option>
+          <option value="5">06. Alarme Residencial Ultra-Agudo</option>
+          <option value="6">07. Sonar Militar de Interceptação</option>
+          <option value="7">08. Alerta de Violação de Cofre</option>
+          <option value="8">09. Sirene Bitonal Europeia Rápida</option>
+          <option value="9">10. Pânico Total (Varredura Extrema)</option>
+        </select>
+
+        <button id="btnTestSound" class="btn btn-sound">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span id="btnTestSoundText">Testar Som (Ativar)</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tela de Alarme Disparado -->
+  <div id="alarmTriggeredModal" class="hidden no-select">
+    <div>
+      <span class="alarm-badge">QAP TOTAL • ALERTA DE INTRUSÃO (BUILD 1.0)</span>
+      <h2 class="alarm-heading">MOVIMENTO DETECTADO!</h2>
+      <p id="alarmTimestamp"></p>
+    </div>
+
+    <div class="alarm-pulse-ring">
+      <svg width="54" height="54" fill="none" stroke="#ffffff" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+    </div>
+
+    <button id="btnDisarmAlarm">DESATIVAR ALARME</button>
+  </div>
 
   <script>
-    const btnStart = document.getElementById('btnStart');
-    const cam = document.getElementById('cam');
-    const log = document.getElementById('log');
+    const state = {
+      videoDevices: [],
+      currentDeviceIndex: 0,
+      isMirrorView: false,
+      hwZoomSupported: false,
+      hwZoomMin: 1.0,
+      hwZoomMax: 1.0,
+      stream: null,
+      isCountingDown: false,
+      countdownTimer: null,
+      isArmed: false,
+      isAlarmTriggered: false,
+      isTestingSound: false,
+      sensitivity: 75,
+      focusSizePct: 60,
+      zoom: 1.0,
+      roi: { x: 0.2, y: 0.2, w: 0.6, h: 0.6 },
+      isDraggingRoi: false,
+      dragOffset: { x: 0, y: 0 },
+      prevGrayFrame: null,
+      consecutiveHits: 0,
+      wakeLock: null
+    };
 
-    function writeLog(msg) {
-      log.textContent += '\n' + msg;
+    const video = document.getElementById('videoInput');
+    const canvas = document.getElementById('outputCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const viewport = document.getElementById('cameraViewport');
+
+    const statusDot = document.getElementById('statusDot');
+    const statusSubtitle = document.getElementById('statusSubtitle');
+    const motionReadout = document.getElementById('motionReadout');
+    const motionBar = document.getElementById('motionBar');
+    const activeLensBadge = document.getElementById('activeLensBadge');
+
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const countdownNumber = document.getElementById('countdownNumber');
+    const cameraErrorOverlay = document.getElementById('cameraErrorOverlay');
+    const cameraErrorText = document.getElementById('cameraErrorText');
+
+    const btnArmToggle = document.getElementById('btnArmToggle');
+    const btnArmText = document.getElementById('btnArmText');
+    const btnCancelCountdown = document.getElementById('btnCancelCountdown');
+    const lensButtonsContainer = document.getElementById('lensButtonsContainer');
+    const btnRetryCam = document.getElementById('btnRetryCam');
+
+    const sensitivitySlider = document.getElementById('sensitivitySlider');
+    const sensitivityValue = document.getElementById('sensitivityValue');
+    const focusSizeSlider = document.getElementById('focusSizeSlider');
+    const focusSizeValue = document.getElementById('focusSizeValue');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomValue = document.getElementById('zoomValue');
+    const btnCenterFocus = document.getElementById('btnCenterFocus');
+
+    const alarmSelect = document.getElementById('alarmSelect');
+    const btnTestSound = document.getElementById('btnTestSound');
+    const btnTestSoundText = document.getElementById('btnTestSoundText');
+    const alarmTriggeredModal = document.getElementById('alarmTriggeredModal');
+    const alarmTimestamp = document.getElementById('alarmTimestamp');
+    const btnDisarmAlarm = document.getElementById('btnDisarmAlarm');
+
+    function syncCanvasResolution() {
+      const rect = viewport.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+          state.prevGrayFrame = null;
+        }
+      }
     }
 
-    btnStart.addEventListener('click', async () => {
-      writeLog('Solicitando câmera...');
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' },
-          audio: false
-        });
-        cam.srcObject = stream;
-        writeLog('Câmera ativa.');
-      } catch (err) {
-        writeLog('Erro: ' + (err && err.message ? err.message : err));
+    if (typeof ResizeObserver !== 'undefined') {
+      const resizeObserver = new ResizeObserver(() => syncCanvasResolution());
+      resizeObserver.observe(viewport);
+    }
+    window.addEventListener('resize', syncCanvasResolution);
+    window.addEventListener('orientationchange', () => setTimeout(syncCanvasResolution, 150));
+
+    // =========================================================
+    // MOTOR DE ÁUDIO WEB AUDIO API (10 ALARMES)
+    // =========================================================
+    let audioCtx = null;
+    let alarmInterval = null;
+    let activeNodes = [];
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
       }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function stopAlarmSound() {
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+      activeNodes.forEach(node => {
+        try { node.stop(); } catch (_) {}
+        try { node.disconnect(); } catch (_) {}
+      });
+      activeNodes = [];
+    }
+
+    function playBeepTick(freq = 880, duration = 0.12) {
+      initAudioContext();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function startAlarmSound(presetIndex) {
+      stopAlarmSound();
+      initAudioContext();
+      if (!audioCtx) return;
+
+      const compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-6, audioCtx.currentTime);
+      compressor.knee.setValueAtTime(10, audioCtx.currentTime);
+      compressor.ratio.setValueAtTime(12, audioCtx.currentTime);
+      compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+      compressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+      compressor.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      const idx = parseInt(presetIndex, 10);
+
+      const createOsc = (type, freq) => {
+        const osc = audioCtx.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.connect(compressor);
+        osc.start();
+        activeNodes.push(osc);
+        return osc;
+      };
+
+      if (idx === 0) {
+        const osc = createOsc('sawtooth', 780);
+        let high = false;
+        alarmInterval = setInterval(() => {
+          high = !high;
+          osc.frequency.setValueAtTime(high ? 1180 : 760, audioCtx.currentTime);
+        }, 280);
+      } else if (idx === 1) {
+        const osc = createOsc('sawtooth', 420);
+        const sweep = () => {
+          const now = audioCtx.currentTime;
+          osc.frequency.cancelScheduledValues(now);
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.linearRampToValueAtTime(1350, now + 1.1);
+          osc.frequency.linearRampToValueAtTime(380, now + 2.2);
+        };
+        sweep();
+        alarmInterval = setInterval(sweep, 2250);
+      } else if (idx === 2) {
+        const osc1 = createOsc('sawtooth', 185);
+        const osc2 = createOsc('square', 233);
+        let on = true;
+        alarmInterval = setInterval(() => {
+          on = !on;
+          masterGain.gain.setValueAtTime(on ? 1.0 : 0.0, audioCtx.currentTime);
+          osc1.frequency.setValueAtTime(185, audioCtx.currentTime);
+          osc2.frequency.setValueAtTime(233, audioCtx.currentTime);
+        }, 450);
+      } else if (idx === 3) {
+        const osc = createOsc('square', 1950);
+        let step = 0;
+        alarmInterval = setInterval(() => {
+          step = (step + 1) % 4;
+          const active = step < 3;
+          masterGain.gain.setValueAtTime(active ? 1.0 : 0.0, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(step === 2 ? 2300 : 1950, audioCtx.currentTime);
+        }, 120);
+      } else if (idx === 4) {
+        const osc = createOsc('triangle', 600);
+        const osc2 = createOsc('sawtooth', 605);
+        let up = true;
+        alarmInterval = setInterval(() => {
+          const now = audioCtx.currentTime;
+          osc.frequency.linearRampToValueAtTime(up ? 1450 : 580, now + 0.55);
+          osc2.frequency.linearRampToValueAtTime(up ? 1458 : 585, now + 0.55);
+          up = !up;
+        }, 580);
+      } else if (idx === 5) {
+        const osc = createOsc('square', 2850);
+        let toggle = false;
+        alarmInterval = setInterval(() => {
+          toggle = !toggle;
+          osc.frequency.setValueAtTime(toggle ? 3200 : 2650, audioCtx.currentTime);
+        }, 90);
+      } else if (idx === 6) {
+        const osc = createOsc('sine', 1450);
+        const triggerPing = () => {
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(1.0, now);
+          masterGain.gain.exponentialRampToValueAtTime(0.02, now + 0.32);
+          osc.frequency.setValueAtTime(1550, now);
+          osc.frequency.exponentialRampToValueAtTime(1150, now + 0.32);
+        };
+        triggerPing();
+        alarmInterval = setInterval(triggerPing, 360);
+      } else if (idx === 7) {
+        const osc = createOsc('sawtooth', 980);
+        let phase = 0;
+        alarmInterval = setInterval(() => {
+          phase = (phase + 1) % 3;
+          const freqs = [980, 1480, 740];
+          osc.frequency.setValueAtTime(freqs[phase], audioCtx.currentTime);
+        }, 140);
+      } else if (idx === 8) {
+        const osc = createOsc('square', 880);
+        let high = false;
+        alarmInterval = setInterval(() => {
+          high = !high;
+          osc.frequency.setValueAtTime(high ? 1320 : 880, audioCtx.currentTime);
+        }, 170);
+      } else {
+        const osc1 = createOsc('sawtooth', 900);
+        const osc2 = createOsc('square', 1800);
+        let tick = 0;
+        alarmInterval = setInterval(() => {
+          tick++;
+          const f1 = 750 + ((tick * 370) % 1600);
+          osc1.frequency.setValueAtTime(f1, audioCtx.currentTime);
+          osc2.frequency.setValueAtTime(f1 * 1.5, audioCtx.currentTime);
+        }, 75);
+      }
+    }
+
+    btnTestSound.addEventListener('click', () => {
+      if (!state.isTestingSound) {
+        state.isTestingSound = true;
+        startAlarmSound(alarmSelect.value);
+        btnTestSound.classList.add('active');
+        btnTestSoundText.textContent = 'Parar Teste de Som (Ativo)';
+      } else {
+        stopSoundTest();
+      }
+    });
+
+    function stopSoundTest() {
+      state.isTestingSound = false;
+      if (!state.isAlarmTriggered) {
+        stopAlarmSound();
+      }
+      btnTestSound.classList.remove('active');
+      btnTestSoundText.textContent = 'Testar Som (Ativar)';
+    }
+
+    alarmSelect.addEventListener('change', () => {
+      if (state.isTestingSound) {
+        startAlarmSound(alarmSelect.value);
+      }
+    });
+
+    // =========================================================
+    // LENTES (TRASEIRA E FRONTAL APENAS)
+    // =========================================================
+    function formatCameraLensName(device, index) {
+      const raw = (device.label || '').toLowerCase();
+      const isFront = raw.includes('front') || raw.includes('user') || raw.includes('frontal') || raw.includes('selfie');
+      const sideName = isFront ? 'Frontal' : 'Traseira';
+
+      const sameSideDevices = state.videoDevices.filter(d => {
+        const lbl = (d.label || '').toLowerCase();
+        const front = lbl.includes('front') || lbl.includes('user') || lbl.includes('frontal') || lbl.includes('selfie');
+        return isFront ? front : !front;
+      });
+
+      if (sameSideDevices.length > 1) {
+        const pos = sameSideDevices.findIndex(d => d.deviceId === device.deviceId);
+        return `${sideName} ${pos !== -1 ? pos + 1 : index + 1}`;
+      }
+
+      return sideName;
+    }
+
+    function renderLensSelectorButtons() {
+      lensButtonsContainer.innerHTML = '';
+
+      state.videoDevices.forEach((dev, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === state.currentDeviceIndex;
+        const label = formatCameraLensName(dev, idx);
+        btn.className = isActive ? 'lens-btn active' : 'lens-btn';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          if (state.currentDeviceIndex !== idx) {
+            state.currentDeviceIndex = idx;
+            startCamera(dev.deviceId);
+          }
+        });
+        lensButtonsContainer.appendChild(btn);
+      });
+    }
+
+    async function configureHardwareZoom(track) {
+      state.hwZoomSupported = false;
+      state.hwZoomMin = 1.0;
+      state.hwZoomMax = 1.0;
+
+      if (!track || typeof track.getCapabilities !== 'function') {
+        zoomSlider.min = '1.0';
+        zoomSlider.max = '4.0';
+        if (state.zoom < 1.0) state.zoom = 1.0;
+        zoomSlider.value = state.zoom.toFixed(1);
+        zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
+        return;
+      }
+
+      try {
+        const caps = track.getCapabilities();
+        if (caps && caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+          state.hwZoomSupported = true;
+          state.hwZoomMin = caps.zoom.min;
+          state.hwZoomMax = Math.min(8.0, caps.zoom.max);
+          zoomSlider.min = state.hwZoomMin.toFixed(1);
+          zoomSlider.max = Math.max(4.0, state.hwZoomMax).toFixed(1);
+
+          const settings = track.getSettings ? track.getSettings() : {};
+          state.zoom = typeof settings.zoom === 'number' ? settings.zoom : 1.0;
+          zoomSlider.value = state.zoom.toFixed(1);
+          zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
+        } else {
+          zoomSlider.min = '1.0';
+          zoomSlider.max = '4.0';
+          if (state.zoom < 1.0) state.zoom = 1.0;
+          zoomSlider.value = state.zoom.toFixed(1);
+          zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
+        }
+      } catch (_) {}
+    }
+
+    async function applyHardwareOrDigitalZoom(newZoom) {
+      state.zoom = newZoom;
+      zoomSlider.value = newZoom.toFixed(1);
+      zoomValue.textContent = `${newZoom.toFixed(1)}x`;
+      state.prevGrayFrame = null;
+
+      if (state.hwZoomSupported && state.stream) {
+        const track = state.stream.getVideoTracks()[0];
+        if (track && typeof track.applyConstraints === 'function') {
+          const clampedHw = Math.max(state.hwZoomMin, Math.min(state.hwZoomMax, newZoom));
+          try {
+            await track.applyConstraints({ advanced: [{ zoom: clampedHw }] });
+          } catch (_) {}
+        }
+      }
+    }
+
+    async function discoverAllCameras(activeDeviceId = null) {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        state.videoDevices = videoInputs;
+
+        if (videoInputs.length > 0) {
+          if (activeDeviceId) {
+            const foundIdx = videoInputs.findIndex(d => d.deviceId === activeDeviceId);
+            if (foundIdx !== -1) state.currentDeviceIndex = foundIdx;
+          } else {
+            const rearIdx = videoInputs.findIndex(d => {
+              const lbl = (d.label || '').toLowerCase();
+              return lbl.includes('back') || lbl.includes('rear') || lbl.includes('environment') || lbl.includes('0');
+            });
+            state.currentDeviceIndex = rearIdx !== -1 ? rearIdx : 0;
+          }
+          updateCameraLabels();
+          renderLensSelectorButtons();
+        }
+      } catch (_) {}
+    }
+
+    function updateCameraLabels() {
+      const total = state.videoDevices.length;
+      if (total === 0) {
+        activeLensBadge.textContent = 'Traseira';
+        return;
+      }
+      const idx = state.currentDeviceIndex;
+      const currentDev = state.videoDevices[idx];
+      const friendlyName = formatCameraLensName(currentDev, idx);
+      activeLensBadge.textContent = `${friendlyName} [${idx + 1}/${total}]`;
+    }
+
+    async function startCamera(targetDeviceId = null) {
+      cameraErrorOverlay.classList.add('hidden');
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraErrorText.textContent = 'API de câmera indisponível neste dispositivo.';
+        cameraErrorOverlay.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const videoConstraints = targetDeviceId
+          ? { deviceId: { exact: targetDeviceId } }
+          : { facingMode: { ideal: 'environment' } };
+
+        state.stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: videoConstraints
+        });
+
+        video.srcObject = state.stream;
+        await video.play();
+
+        const track = state.stream.getVideoTracks()[0];
+        const settings = track ? track.getSettings() : {};
+        const activeId = settings.deviceId || targetDeviceId;
+
+        await configureHardwareZoom(track);
+        await discoverAllCameras(activeId);
+
+        const currentDev = state.videoDevices[state.currentDeviceIndex];
+        const labelLower = ((currentDev && currentDev.label) || '').toLowerCase();
+        state.isMirrorView = settings.facingMode === 'user' ||
+          labelLower.includes('front') ||
+          labelLower.includes('frontal') ||
+          labelLower.includes('selfie');
+
+        state.prevGrayFrame = null;
+        syncCanvasResolution();
+      } catch (err) {
+        cameraErrorText.textContent = 'Toque abaixo para liberar a permissão da câmera.';
+        cameraErrorOverlay.classList.remove('hidden');
+      }
+    }
+
+    btnRetryCam.addEventListener('click', () => {
+      const dev = state.videoDevices[state.currentDeviceIndex];
+      startCamera(dev ? dev.deviceId : null);
+    });
+
+    // =========================================================
+    // PROCESSAMENTO DE VÍDEO E RASTREAMENTO
+    // =========================================================
+    const procCanvas = document.createElement('canvas');
+    const procW = 160;
+    const procH = 120;
+    procCanvas.width = procW;
+    procCanvas.height = procH;
+    const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+
+    function processFrameLoop() {
+      try {
+        if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+          if (canvas.width === 0 || canvas.height === 0) {
+            syncCanvasResolution();
+          }
+          const cw = canvas.width;
+          const ch = canvas.height;
+
+          if (cw > 0 && ch > 0) {
+            const vw = video.videoWidth;
+            const vh = video.videoHeight;
+            const videoRatio = vw / vh;
+            const canvasRatio = cw / ch;
+
+            let baseCropW = vw;
+            let baseCropH = vh;
+            if (videoRatio > canvasRatio) {
+              baseCropW = vh * canvasRatio;
+            } else {
+              baseCropH = vw / canvasRatio;
+            }
+
+            const effectiveDigitalZoom = state.hwZoomSupported
+              ? (state.zoom > state.hwZoomMax ? state.zoom / state.hwZoomMax : 1.0)
+              : Math.max(1.0, state.zoom);
+
+            const cropW = Math.max(1, baseCropW / effectiveDigitalZoom);
+            const cropH = Math.max(1, baseCropH / effectiveDigitalZoom);
+            const cropX = (vw - cropW) / 2;
+            const cropY = (vh - cropH) / 2;
+
+            ctx.save();
+            if (state.isMirrorView) {
+              ctx.translate(cw, 0);
+              ctx.scale(-1, 1);
+            }
+            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cw, ch);
+            ctx.restore();
+
+            procCtx.save();
+            if (state.isMirrorView) {
+              procCtx.translate(procW, 0);
+              procCtx.scale(-1, 1);
+            }
+            procCtx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, procW, procH);
+            procCtx.restore();
+
+            const frameData = procCtx.getImageData(0, 0, procW, procH).data;
+            const currentGray = new Uint8Array(procW * procH);
+
+            for (let i = 0, p = 0; i < frameData.length; i += 4, p++) {
+              currentGray[p] = (frameData[i] * 77 + frameData[i + 1] * 150 + frameData[i + 2] * 29) >> 8;
+            }
+
+            const rx1 = Math.floor(state.roi.x * procW);
+            const ry1 = Math.floor(state.roi.y * procH);
+            const rx2 = Math.floor((state.roi.x + state.roi.w) * procW);
+            const ry2 = Math.floor((state.roi.y + state.roi.h) * procH);
+
+            const pixelDiffThreshold = Math.max(12, Math.round(72 - (state.sensitivity * 0.6)));
+            let changedPixels = 0;
+            const totalRoiPixels = Math.max(1, (rx2 - rx1) * (ry2 - ry1));
+
+            let minX = procW, minY = procH, maxX = 0, maxY = 0;
+            const activePoints = [];
+
+            if (state.prevGrayFrame) {
+              for (let y = ry1; y < ry2; y++) {
+                for (let x = rx1; x < rx2; x++) {
+                  const idx = y * procW + x;
+                  const diff = Math.abs(currentGray[idx] - state.prevGrayFrame[idx]);
+                  if (diff > pixelDiffThreshold) {
+                    changedPixels++;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                    if ((x + y) % 2 === 0) {
+                      activePoints.push({ x, y });
+                    }
+                  }
+                }
+              }
+            }
+
+            state.prevGrayFrame = currentGray;
+
+            const motionRatio = Math.min(100, Math.round((changedPixels / totalRoiPixels) * 350));
+            motionReadout.textContent = `${motionRatio}%`;
+            motionBar.style.width = `${motionRatio}%`;
+
+            const triggerThreshold = Math.max(4, Math.round(45 - (state.sensitivity * 0.4)));
+            const isMoving = motionRatio >= triggerThreshold && changedPixels > 6;
+
+            if (isMoving) {
+              motionBar.classList.add('alert');
+              motionReadout.classList.add('alert');
+            } else {
+              motionBar.classList.remove('alert');
+              motionReadout.classList.remove('alert');
+            }
+
+            const scaleX = cw / procW;
+            const scaleY = ch / procH;
+
+            if (activePoints.length > 0) {
+              ctx.fillStyle = isMoving ? 'rgba(244, 63, 94, 0.65)' : 'rgba(52, 211, 153, 0.55)';
+              const dotSize = Math.max(3, scaleX * 0.85);
+              for (let i = 0; i < activePoints.length; i++) {
+                const pt = activePoints[i];
+                ctx.fillRect(pt.x * scaleX, pt.y * scaleY, dotSize, dotSize);
+              }
+
+              if (maxX >= minX && maxY >= minY) {
+                const bx = minX * scaleX;
+                const by = minY * scaleY;
+                const bw = Math.max(16, (maxX - minX + 1) * scaleX);
+                const bh = Math.max(16, (maxY - minY + 1) * scaleY);
+
+                ctx.strokeStyle = isMoving ? '#f43f5e' : '#10b981';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(bx, by, bw, bh);
+
+                ctx.fillStyle = isMoving ? '#f43f5e' : '#10b981';
+                ctx.font = 'bold 11px monospace';
+                ctx.fillText(isMoving ? 'ALVO CRÍTICO' : 'RASTREANDO', bx, Math.max(14, by - 5));
+              }
+            }
+
+            const boxX = state.roi.x * cw;
+            const boxY = state.roi.y * ch;
+            const boxW = state.roi.w * cw;
+            const boxH = state.roi.h * ch;
+
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+            ctx.fillRect(0, 0, cw, boxY);
+            ctx.fillRect(0, boxY + boxH, cw, ch - (boxY + boxH));
+            ctx.fillRect(0, boxY, boxX, boxH);
+            ctx.fillRect(boxX + boxW, boxY, cw - (boxX + boxW), boxH);
+
+            ctx.strokeStyle = state.isArmed
+              ? (isMoving ? '#ef4444' : '#38bdf8')
+              : '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([8, 6]);
+            ctx.strokeRect(boxX, boxY, boxW, boxH);
+            ctx.setLineDash([]);
+
+            const cLen = 14;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(boxX, boxY + cLen); ctx.lineTo(boxX, boxY); ctx.lineTo(boxX + cLen, boxY);
+            ctx.moveTo(boxX + boxW - cLen, boxY); ctx.lineTo(boxX + boxW, boxY); ctx.lineTo(boxX + boxW, boxY + cLen);
+            ctx.moveTo(boxX, boxY + boxH - cLen); ctx.lineTo(boxX, boxY + boxH); ctx.lineTo(boxX + cLen, boxY + boxH);
+            ctx.moveTo(boxX + boxW - cLen, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH - cLen);
+            ctx.stroke();
+
+            if (state.isArmed && !state.isAlarmTriggered) {
+              if (isMoving) {
+                state.consecutiveHits++;
+                if (state.consecutiveHits >= 2) {
+                  triggerAlarm();
+                }
+              } else {
+                state.consecutiveHits = Math.max(0, state.consecutiveHits - 1);
+              }
+            }
+          }
+        }
+      } catch (_) {}
+
+      requestAnimationFrame(processFrameLoop);
+    }
+
+    // =========================================================
+    // CONTROLES DE ROI, SLIDERS E ARME
+    // =========================================================
+    function updateRoiSize(sizePct) {
+      const norm = sizePct / 100;
+      const centerX = state.roi.x + state.roi.w / 2;
+      const centerY = state.roi.y + state.roi.h / 2;
+      state.roi.w = norm;
+      state.roi.h = norm;
+      state.roi.x = Math.max(0, Math.min(1 - norm, centerX - norm / 2));
+      state.roi.y = Math.max(0, Math.min(1 - norm, centerY - norm / 2));
+    }
+
+    sensitivitySlider.addEventListener('input', (e) => {
+      state.sensitivity = parseInt(e.target.value, 10);
+      sensitivityValue.textContent = `${state.sensitivity}%`;
+    });
+
+    focusSizeSlider.addEventListener('input', (e) => {
+      state.focusSizePct = parseInt(e.target.value, 10);
+      focusSizeValue.textContent = `${state.focusSizePct}%`;
+      updateRoiSize(state.focusSizePct);
+    });
+
+    zoomSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      applyHardwareOrDigitalZoom(val);
+    });
+
+    btnCenterFocus.addEventListener('click', () => {
+      const norm = state.focusSizePct / 100;
+      state.roi.w = norm;
+      state.roi.h = norm;
+      state.roi.x = (1 - norm) / 2;
+      state.roi.y = (1 - norm) / 2;
+    });
+
+    function getPointerNormCoords(clientX, clientY) {
+      const rect = viewport.getBoundingClientRect();
+      return {
+        nx: (clientX - rect.left) / Math.max(1, rect.width),
+        ny: (clientY - rect.top) / Math.max(1, rect.height)
+      };
+    }
+
+    function handlePointerDown(clientX, clientY) {
+      const { nx, ny } = getPointerNormCoords(clientX, clientY);
+      state.isDraggingRoi = true;
+      if (
+        nx >= state.roi.x && nx <= state.roi.x + state.roi.w &&
+        ny >= state.roi.y && ny <= state.roi.y + state.roi.h
+      ) {
+        state.dragOffset.x = nx - state.roi.x;
+        state.dragOffset.y = ny - state.roi.y;
+      } else {
+        state.dragOffset.x = state.roi.w / 2;
+        state.dragOffset.y = state.roi.h / 2;
+        moveRoiTo(nx, ny);
+      }
+    }
+
+    function moveRoiTo(nx, ny) {
+      if (!state.isDraggingRoi) return;
+      state.roi.x = Math.max(0, Math.min(1 - state.roi.w, nx - state.dragOffset.x));
+      state.roi.y = Math.max(0, Math.min(1 - state.roi.h, ny - state.dragOffset.y));
+    }
+
+    viewport.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => {
+      const c = getPointerNormCoords(e.clientX, e.clientY);
+      moveRoiTo(c.nx, c.ny);
+    });
+    window.addEventListener('mouseup', () => { state.isDraggingRoi = false; });
+
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0 && state.isDraggingRoi) {
+        const c = getPointerNormCoords(e.touches[0].clientX, e.touches[0].clientY);
+        moveRoiTo(c.nx, c.ny);
+      }
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', () => { state.isDraggingRoi = false; });
+
+    async function requestScreenWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (_) {}
+    }
+
+    function releaseScreenWakeLock() {
+      if (state.wakeLock) {
+        try { state.wakeLock.release(); } catch (_) {}
+        state.wakeLock = null;
+      }
+    }
+
+    btnArmToggle.addEventListener('click', () => {
+      initAudioContext();
+      if (state.isTestingSound) stopSoundTest();
+
+      if (state.isArmed || state.isCountingDown) {
+        disarmSystem();
+      } else {
+        startArmCountdown();
+      }
+    });
+
+    btnCancelCountdown.addEventListener('click', () => disarmSystem());
+
+    function startArmCountdown() {
+      state.isCountingDown = true;
+      let secondsLeft = 5;
+      countdownNumber.textContent = secondsLeft;
+      countdownOverlay.classList.remove('hidden');
+
+      statusDot.className = 'status-dot amber';
+      statusSubtitle.textContent = 'Contagem regressiva (5s)...';
+
+      btnArmToggle.classList.remove('armed');
+      btnArmToggle.classList.add('counting');
+      btnArmText.textContent = 'Cancelar Ativação';
+
+      playBeepTick(750, 0.12);
+      requestScreenWakeLock();
+
+      state.countdownTimer = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+          countdownNumber.textContent = secondsLeft;
+          playBeepTick(750, 0.12);
+        } else {
+          clearInterval(state.countdownTimer);
+          state.countdownTimer = null;
+          state.isCountingDown = false;
+          countdownOverlay.classList.add('hidden');
+          activateSensorNow();
+        }
+      }, 1000);
+    }
+
+    function activateSensorNow() {
+      state.isArmed = true;
+      state.consecutiveHits = 0;
+      state.prevGrayFrame = null;
+      playBeepTick(1350, 0.25);
+
+      statusDot.className = 'status-dot emerald';
+      statusSubtitle.textContent = 'SENSOR ARMADO • VIGILÂNCIA ATIVA';
+
+      btnArmToggle.classList.remove('counting');
+      btnArmToggle.classList.add('armed');
+      btnArmText.textContent = 'Desativar Sensor';
+    }
+
+    function triggerAlarm() {
+      state.isAlarmTriggered = true;
+      const now = new Date();
+      alarmTimestamp.textContent = `Horário do Disparo: ${now.toLocaleTimeString('pt-BR')}`;
+      alarmTriggeredModal.classList.remove('hidden');
+
+      statusDot.className = 'status-dot rose';
+      statusSubtitle.textContent = 'ALARME DISPARADO!';
+
+      startAlarmSound(alarmSelect.value);
+      if (navigator.vibrate) {
+        navigator.vibrate([500, 200, 500, 200, 500]);
+      }
+    }
+
+    function disarmSystem() {
+      if (state.countdownTimer) {
+        clearInterval(state.countdownTimer);
+        state.countdownTimer = null;
+      }
+      state.isCountingDown = false;
+      state.isArmed = false;
+      state.isAlarmTriggered = false;
+      state.consecutiveHits = 0;
+
+      stopAlarmSound();
+      releaseScreenWakeLock();
+
+      countdownOverlay.classList.add('hidden');
+      alarmTriggeredModal.classList.add('hidden');
+
+      statusDot.className = 'status-dot';
+      statusSubtitle.textContent = 'Sistema em Espera';
+
+      btnArmToggle.classList.remove('armed', 'counting');
+      btnArmText.textContent = 'Ativar Sensor (Timer 5s)';
+    }
+
+    btnDisarmAlarm.addEventListener('click', () => disarmSystem());
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncCanvasResolution();
+      setTimeout(() => startCamera(), 300);
+      requestAnimationFrame(processFrameLoop);
     });
   </script>
 </body>
