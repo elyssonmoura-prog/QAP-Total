@@ -25,19 +25,25 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK & Capacitor
+      - name: Install Android Packages & Capacitor
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          set -e
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name "sdkmanager" -type f | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            (while true; do echo "y"; done) | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+            (while true; do echo "y"; done) | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null
+          fi
+
           mkdir -p www
           if [ -f index.html ]; then
             cp index.html www/index.html
           fi
-          npm init -y
+
+          npm init -y >/dev/null 2>&1
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          rm -rf android capacitor.config.json capacitor.config.ts
           npx cap init "QAP Total" "com.qaptotal.app" --web-dir www
           npx cap add android
+
           cat << 'EOF' > fix_android.py
           from pathlib import Path
 
