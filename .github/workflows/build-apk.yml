@@ -1,4 +1,4 @@
-Name: Build QAP Total APK
+name: Build QAP Total APK
 
 on:
   workflow_dispatch:
@@ -20,7 +20,10 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install Android SDK & Capacitor
         run: |
@@ -31,7 +34,7 @@ jobs:
             cp index.html www/index.html
           fi
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           rm -rf android capacitor.config.json capacitor.config.ts
           npx cap init "QAP Total" "com.qaptotal.app" --web-dir www
           npx cap add android
@@ -43,6 +46,8 @@ jobs:
               text = manifest.read_text(encoding="utf-8")
               perms = [
                   '    <uses-permission android:name="android.permission.CAMERA" />',
+                  '    <uses-permission android:name="android.permission.WAKE_LOCK" />',
+                  '    <uses-permission android:name="android.permission.VIBRATE" />',
                   '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
                   '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
                   '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
@@ -67,6 +72,49 @@ jobs:
           }
           """
               gradle_file.write_text(gtext + fix_block, encoding="utf-8")
+
+          main_act = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if main_act:
+              java_code = """package com.qaptotal.app;
+
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.Window;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebView;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import androidx.core.view.WindowCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  Window window = getWindow();
+                  WindowCompat.setDecorFitsSystemWindows(window, true);
+                  window.setStatusBarColor(Color.parseColor("#090d16"));
+                  window.setNavigationBarColor(Color.parseColor("#090d16"));
+
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 1001);
+                  }
+
+                  WebView webView = getBridge().getWebView();
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onPermissionRequest(final PermissionRequest request) {
+                          runOnUiThread(() -> request.grant(request.getResources()));
+                      }
+                  });
+              }
+          }
+          """
+              main_act[0].write_text(java_code, encoding="utf-8")
           EOF
           python3 fix_android.py
           npx cap sync android
@@ -77,5 +125,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: qap-total-apk
+          name: QAP-Total-Build-1.0-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
