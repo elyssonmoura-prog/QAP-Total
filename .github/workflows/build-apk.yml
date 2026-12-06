@@ -30,7 +30,13 @@ jobs:
           set -e
           rm -rf android capacitor.config.json capacitor.config.ts www
           mkdir -p www
-          cp index.html www/index.html
+
+          FOUND_INDEX=$(find . -maxdepth 3 -name "index.html" -not -path "./node_modules/*" -not -path "./android/*" -not -path "./www/*" | head -n 1)
+          if [ -n "$FOUND_INDEX" ]; then
+            cp "$FOUND_INDEX" www/index.html
+          else
+            echo "<h1>QAP Total - index.html nao encontrado na raiz</h1>" > www/index.html
+          fi
 
           npm init -y >/dev/null 2>&1
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
@@ -72,4 +78,60 @@ jobs:
           """
               gradle_file.write_text(gtext + fix_block, encoding="utf-8")
 
-          main_act = list(Path("android/app/src/main/java").rglob("
+          main_act = list(Path("android/app/src/main/java").rglob("MainActivity.java"))
+          if main_act:
+              java_code = """package com.qaptotal.app;
+
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.Window;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebView;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import androidx.core.view.WindowCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  Window window = getWindow();
+                  WindowCompat.setDecorFitsSystemWindows(window, true);
+                  window.setStatusBarColor(Color.parseColor("#090d16"));
+                  window.setNavigationBarColor(Color.parseColor("#090d16"));
+
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 1001);
+                  }
+
+                  WebView webView = getBridge().getWebView();
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onPermissionRequest(final PermissionRequest request) {
+                          runOnUiThread(() -> request.grant(request.getResources()));
+                      }
+                  });
+              }
+          }
+          """
+              main_act[0].write_text(java_code, encoding="utf-8")
+          EOF
+          python3 fix_android.py
+          npx cap sync android
+
+      - name: Build Debug APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug --offline || (cd android && ./gradlew assembleDebug)
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QAP-Total-Build-1.0-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
