@@ -1,4 +1,4 @@
-name: Build Sentinela Cam APK
+Name: Build QAP Total APK
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           rm -rf android capacitor.config.json capacitor.config.ts
-          npx cap init "Sentinela Cam" "com.sentinelacam.app" --web-dir www
+          npx cap init "QAP Total" "com.qaptotal.app" --web-dir www
           npx cap add android
           cat << 'EOF' > fix_android.py
           from pathlib import Path
@@ -77,5 +77,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: sentinela-cam-apk
+          name: qap-total-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
