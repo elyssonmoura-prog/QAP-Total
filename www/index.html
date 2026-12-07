@@ -1,10 +1,11 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>QAP Total — Sensor de Movimento (Build 1.0)</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23020617'/%3E%3Cpath d='M56 256C118 152 194 124 256 124s138 28 200 132c-62 104-138 132-200 132S118 360 56 256Z' fill='%23041122' stroke='%2338bdf8' stroke-width='18'/%3E%3Ccircle cx='256' cy='256' r='86' fill='%230369a1' stroke='%237dd3fc' stroke-width='8'/%3E%3Ccircle cx='256' cy='256' r='34' fill='%23020617' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='256' cy='256' r='13' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect x='16' y='16' width='480' height='480' rx='108' fill='%23020617'/%3E%3Cpath d='M56 256 C118 152,194 124,256 124 C318 124,394 152,456 256 C394 360,318 388,256 388 C194 388,118 360,56 256 Z' fill='%23041122' stroke='%2338bdf8' stroke-width='16'/%3E%3Ccircle cx='256' cy='256' r='84' fill='%230369a1' stroke='%237dd3fc' stroke-width='8'/%3E%3Ccircle cx='256' cy='256' r='34' fill='%23020617' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='256' cy='256' r='12' fill='%2338bdf8'/%3E%3Ccircle cx='234' cy='232' r='9' fill='%23ffffff'/%3E%3C/svg%3E" />
   <style>
     * {
       box-sizing: border-box;
@@ -37,7 +38,11 @@
       display: none !important;
     }
 
-    /* Cabeçalho */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     header {
       width: 100%;
       background-color: #0f172a;
@@ -46,7 +51,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
       z-index: 20;
     }
@@ -58,22 +63,18 @@
       min-width: 0;
     }
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #020617;
-      border: 1px solid #1e293b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .app-logo-icon {
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+      border-radius: 9px;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
     }
 
     .status-dot {
-      width: 12px;
-      height: 12px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       background-color: #64748b;
       flex-shrink: 0;
@@ -92,12 +93,12 @@
 
     .status-dot.rose {
       background-color: #f43f5e;
-      animation: pulseDot 0.45s infinite;
+      animation: pulseDot 0.5s infinite;
     }
 
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.2); }
+      50% { opacity: 0.45; transform: scale(1.18); }
     }
 
     .title-row {
@@ -137,12 +138,6 @@
       text-overflow: ellipsis;
     }
 
-    .status-subtitle.alarm-active {
-      color: #fb7185;
-      font-weight: 800;
-    }
-
-    /* Barra Superior de Alternância de Câmera */
     #cameraSwitchBar {
       width: 100%;
       background-color: #020617;
@@ -156,28 +151,69 @@
       z-index: 10;
     }
 
-    .switch-cam-btn {
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      background-color: #0284c7;
-      color: #ffffff;
-      border: 1px solid #38bdf8;
-      cursor: pointer;
-      display: inline-flex;
+    .cam-selector-group {
+      display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .switch-cam-btn:active {
+    .cam-option-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background-color: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .cam-option-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+    }
+
+    .cam-option-btn:active {
       transform: scale(0.97);
     }
 
-    /* Layout Principal */
+    .timer-selector-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .timer-option-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background-color: #020617;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .timer-option-btn.active {
+      background-color: #059669;
+      color: #ffffff;
+      border-color: #34d399;
+      box-shadow: 0 2px 10px rgba(5, 150, 105, 0.35);
+    }
+
+    .timer-option-btn:active {
+      transform: scale(0.97);
+    }
+
     main {
       flex: 1;
       width: 100%;
@@ -210,25 +246,18 @@
       gap: 12px;
     }
 
-    /* Visor da Câmera */
     #cameraViewport {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      max-height: 52vh;
-      max-height: 52dvh;
+      max-height: 50vh;
+      max-height: 50dvh;
       background-color: #000000;
       border-radius: 16px;
       overflow: hidden;
-      border: 2px solid #1e293b;
+      border: 1px solid #1e293b;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
       touch-action: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    #cameraViewport.alarm-border {
-      border-color: #f43f5e;
-      box-shadow: 0 0 24px rgba(244, 63, 94, 0.55);
     }
 
     @media (min-width: 1024px) {
@@ -339,7 +368,7 @@
     .viewport-overlay {
       position: absolute;
       inset: 0;
-      background-color: rgba(2, 6, 23, 0.92);
+      background-color: rgba(2, 6, 23, 0.9);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -483,8 +512,17 @@
       background-color: #d97706;
     }
 
+    @keyframes alarmBtnPulse {
+      0%, 100% { background-color: #e11d48; box-shadow: 0 0 18px rgba(225, 29, 72, 0.75); }
+      50% { background-color: #9f1239; box-shadow: 0 0 6px rgba(225, 29, 72, 0.35); }
+    }
+
     .btn-arm.armed {
       background-color: #e11d48;
+    }
+
+    .btn-arm.alarm-active {
+      animation: alarmBtnPulse 0.55s infinite;
     }
 
     .btn-secondary {
@@ -525,39 +563,26 @@
 
     .btn-retry {
       width: auto;
-      padding: 12px 18px;
-      border-radius: 10px;
+      padding: 10px 16px;
+      border-radius: 8px;
       font-size: 12px;
       background-color: #0284c7;
       color: #ffffff;
-    }
-
-    #cameraErrorDetail {
-      font-size: 11px;
-      font-family: monospace;
-      color: #94a3b8;
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      padding: 6px 10px;
-      margin: 0 0 12px 0;
-      max-width: 90%;
-      word-break: break-word;
     }
   </style>
 </head>
 <body>
 
-  <!-- Cabeçalho com Ícone Olho Digital -->
   <header>
     <div class="header-left">
-      <div class="brand-icon" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M56 256C118 152 194 124 256 124s138 28 200 132c-62 104-138 132-200 132S118 360 56 256Z" fill="#041122" stroke="#38bdf8" stroke-width="24"/>
-          <circle cx="256" cy="256" r="84" fill="#0369a1" stroke="#7dd3fc" stroke-width="12"/>
-          <circle cx="256" cy="256" r="34" fill="#020617" stroke="#38bdf8" stroke-width="10"/>
-          <circle cx="256" cy="256" r="13" fill="#38bdf8"/>
-          <circle cx="234" cy="232" r="9" fill="#ffffff"/>
+      <div class="app-logo-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="34" height="34">
+          <rect x="0" y="0" width="512" height="512" rx="112" fill="#020617" />
+          <path d="M56 256 C118 152,194 124,256 124 C318 124,394 152,456 256 C394 360,318 388,256 388 C194 388,118 360,56 256 Z" fill="#041122" stroke="#38bdf8" stroke-width="18" />
+          <circle cx="256" cy="256" r="84" fill="#0369a1" stroke="#7dd3fc" stroke-width="8" />
+          <circle cx="256" cy="256" r="34" fill="#020617" stroke="#38bdf8" stroke-width="6" />
+          <circle cx="256" cy="256" r="12" fill="#38bdf8" />
+          <circle cx="234" cy="232" r="9" fill="#ffffff" />
         </svg>
       </div>
       <div id="statusDot" class="status-dot"></div>
@@ -571,22 +596,17 @@
     </div>
   </header>
 
-  <!-- Barra de Alternância de Câmera -->
   <div id="cameraSwitchBar">
-    <span style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">
-      Câmera Ativa: <strong id="currentCamLabel" style="color: #38bdf8;">Traseira</strong>
+    <span style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+      Câmera: <strong id="currentCamLabel" style="color: #38bdf8;">Traseira Principal</strong>
     </span>
-    <button id="btnSwitchCamera" type="button" class="switch-cam-btn">
-      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-      </svg>
-      <span>Alternar Câmera</span>
-    </button>
+    <div class="cam-selector-group" role="group" aria-label="Seleção de Câmera">
+      <button id="btnCamRear" type="button" class="cam-option-btn active">Traseira Principal</button>
+      <button id="btnCamFront" type="button" class="cam-option-btn">Frontal</button>
+    </div>
   </div>
 
-  <!-- Conteúdo Principal -->
   <main>
-    <!-- Visor da Câmera -->
     <section class="col-left">
       <div id="cameraViewport">
         <video id="videoInput" autoplay playsinline muted></video>
@@ -598,7 +618,7 @@
             <span id="motionReadout">0%</span>
           </div>
           <div id="activeLensBadge" class="hud-pill">
-            Traseira
+            Traseira Principal
           </div>
         </div>
 
@@ -608,44 +628,43 @@
           </div>
         </div>
 
-        <!-- Contagem Regressiva -->
         <div id="countdownOverlay" class="viewport-overlay hidden">
           <span class="countdown-title">Armando Sensor em</span>
           <div id="countdownNumber">5</div>
           <p class="countdown-hint">Afaste-se da área de escaneamento</p>
-          <button id="btnCancelCountdown" type="button" class="btn btn-small">Cancelar</button>
+          <button id="btnCancelCountdown" class="btn btn-small">Cancelar</button>
         </div>
 
-        <!-- Diagnóstico / Permissão da Câmera -->
         <div id="cameraErrorOverlay" class="viewport-overlay hidden">
-          <p id="cameraErrorText" style="font-size: 13px; color: #fb7185; font-weight: 700; margin: 0 0 8px 0;">
+          <p id="cameraErrorText" style="font-size: 13px; color: #fb7185; font-weight: 600; margin: 0 0 12px 0;">
             Não foi possível acessar a câmera.
           </p>
-          <p id="cameraErrorDetail">Aguardando permissão...</p>
-          <button id="btnRetryCam" type="button" class="btn btn-retry">Ativar Câmera</button>
+          <button id="btnRetryCam" class="btn btn-retry">Ativar / Tentar Novamente</button>
         </div>
       </div>
     </section>
 
-    <!-- Painel de Controles -->
     <section class="col-right">
       <div class="card">
         <div class="control-group">
-          <label for="timerSelect" class="control-label">Timer para Iniciar Sensor</label>
-          <select id="timerSelect">
-            <option value="0">Sem Timer (Ativar Imediatamente)</option>
-            <option value="3">Timer de 3 Segundos</option>
-            <option value="5" selected>Timer de 5 Segundos</option>
-          </select>
+          <div class="control-header">
+            <span class="control-label">Tempo para Armar</span>
+            <span id="timerSelectedBadge" class="control-val">Timer 5s</span>
+          </div>
+          <div class="timer-selector-group" role="group" aria-label="Seletor de Timer">
+            <button type="button" class="timer-option-btn" data-seconds="0">Início Imediato</button>
+            <button type="button" class="timer-option-btn" data-seconds="3">Timer 3s</button>
+            <button type="button" class="timer-option-btn active" data-seconds="5">Timer 5s</button>
+          </div>
         </div>
-      </div>
 
-      <button id="btnArmToggle" type="button" class="btn btn-arm">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-        <span id="btnArmText">Ativar Sensor (Timer 5s)</span>
-      </button>
+        <button id="btnArmToggle" class="btn btn-arm">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="btnArmText">Ativar Sensor (Timer 5s)</span>
+        </button>
+      </div>
 
       <div class="card">
         <div class="control-group">
@@ -664,15 +683,7 @@
           <input id="focusSizeSlider" type="range" min="15" max="100" value="60" />
         </div>
 
-        <div class="control-group">
-          <div class="control-header">
-            <label for="zoomSlider" class="control-label">Zoom Óptico/Digital</label>
-            <span id="zoomValue" class="control-val">1.0x</span>
-          </div>
-          <input id="zoomSlider" type="range" min="1.0" max="4.0" step="0.1" value="1.0" />
-        </div>
-
-        <button id="btnCenterFocus" type="button" class="btn btn-secondary">
+        <button id="btnCenterFocus" class="btn btn-secondary">
           Centralizar Área de Foco
         </button>
       </div>
@@ -696,7 +707,7 @@
           <option value="9">10. Pânico Total (Varredura Extrema)</option>
         </select>
 
-        <button id="btnTestSound" type="button" class="btn btn-sound">
+        <button id="btnTestSound" class="btn btn-sound">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
           </svg>
@@ -709,12 +720,7 @@
   <script>
     const state = {
       currentFacingMode: 'environment',
-      videoDeviceIds: [],
-      currentDeviceIndex: 0,
       isMirrorView: false,
-      hwZoomSupported: false,
-      hwZoomMin: 1.0,
-      hwZoomMax: 1.0,
       stream: null,
       armDelaySeconds: 5,
       isCountingDown: false,
@@ -724,17 +730,22 @@
       isTestingSound: false,
       sensitivity: 75,
       focusSizePct: 60,
-      zoom: 1.0,
       roi: { x: 0.2, y: 0.2, w: 0.6, h: 0.6 },
       isDraggingRoi: false,
       dragOffset: { x: 0, y: 0 },
       prevGrayFrame: null,
       consecutiveHits: 0,
-      wakeLock: null,
-      // Suavização do rastreamento visual (sem flickering)
-      smoothBox: { x: 0, y: 0, w: 0, h: 0, initialized: false },
-      trackHoldFrames: 0,
-      lastTrackIsCritical: false
+      wakeLock: null
+    };
+
+    const trackSmooth = {
+      active: false,
+      x: 0,
+      y: 0,
+      w: 0,
+      h: 0,
+      holdFrames: 0,
+      isCritical: false
     };
 
     const video = document.getElementById('videoInput');
@@ -748,55 +759,73 @@
     const motionBar = document.getElementById('motionBar');
     const activeLensBadge = document.getElementById('activeLensBadge');
     const currentCamLabel = document.getElementById('currentCamLabel');
-    const btnSwitchCamera = document.getElementById('btnSwitchCamera');
+    const btnCamRear = document.getElementById('btnCamRear');
+    const btnCamFront = document.getElementById('btnCamFront');
 
     const countdownOverlay = document.getElementById('countdownOverlay');
     const countdownNumber = document.getElementById('countdownNumber');
     const cameraErrorOverlay = document.getElementById('cameraErrorOverlay');
     const cameraErrorText = document.getElementById('cameraErrorText');
-    const cameraErrorDetail = document.getElementById('cameraErrorDetail');
 
-    const timerSelect = document.getElementById('timerSelect');
     const btnArmToggle = document.getElementById('btnArmToggle');
     const btnArmText = document.getElementById('btnArmText');
     const btnCancelCountdown = document.getElementById('btnCancelCountdown');
     const btnRetryCam = document.getElementById('btnRetryCam');
+    const timerOptionBtns = document.querySelectorAll('.timer-option-btn');
+    const timerSelectedBadge = document.getElementById('timerSelectedBadge');
 
     const sensitivitySlider = document.getElementById('sensitivitySlider');
     const sensitivityValue = document.getElementById('sensitivityValue');
     const focusSizeSlider = document.getElementById('focusSizeSlider');
     const focusSizeValue = document.getElementById('focusSizeValue');
-    const zoomSlider = document.getElementById('zoomSlider');
-    const zoomValue = document.getElementById('zoomValue');
     const btnCenterFocus = document.getElementById('btnCenterFocus');
 
     const alarmSelect = document.getElementById('alarmSelect');
     const btnTestSound = document.getElementById('btnTestSound');
     const btnTestSoundText = document.getElementById('btnTestSoundText');
 
-    function syncArmButtonLabel() {
-      if (state.isCountingDown) {
-        btnArmText.textContent = 'Cancelar Ativação';
-      } else if (state.isAlarmTriggered) {
-        btnArmText.textContent = 'Silenciar / Desativar Alarme';
-      } else if (state.isArmed) {
-        btnArmText.textContent = 'Desativar Sensor';
-      } else if (state.armDelaySeconds === 0) {
-        btnArmText.textContent = 'Ativar Sensor (Imediato)';
-      } else {
-        btnArmText.textContent = `Ativar Sensor (Timer ${state.armDelaySeconds}s)`;
-      }
-    }
-
-    timerSelect.addEventListener('change', (e) => {
-      state.armDelaySeconds = parseInt(e.target.value, 10);
-      syncArmButtonLabel();
-    });
-
     function syncCameraUiLabel() {
-      const text = state.currentFacingMode === 'user' ? 'Frontal' : 'Traseira';
+      const isFront = state.currentFacingMode === 'user';
+      const text = isFront ? 'Frontal' : 'Traseira Principal';
       currentCamLabel.textContent = text;
       activeLensBadge.textContent = text;
+      btnCamRear.classList.toggle('active', !isFront);
+      btnCamFront.classList.toggle('active', isFront);
+    }
+
+    async function findPreferredDeviceId(facing) {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        if (videoInputs.length === 0) return null;
+
+        if (facing === 'user') {
+          const frontCam = videoInputs.find(d => {
+            const lbl = (d.label || '').toLowerCase();
+            return lbl.includes('front') || lbl.includes('user') || lbl.includes('frontal') || lbl.includes('selfie');
+          });
+          return frontCam ? frontCam.deviceId : null;
+        }
+
+        const rearCams = videoInputs.filter(d => {
+          const lbl = (d.label || '').toLowerCase();
+          const isFront = lbl.includes('front') || lbl.includes('user') || lbl.includes('frontal') || lbl.includes('selfie');
+          return !isFront;
+        });
+
+        if (rearCams.length === 0) return null;
+
+        const auxiliaryKeywords = ['wide', 'ultra', 'macro', 'tele', 'zoom', 'depth', 'tof', 'bokeh', 'mono'];
+        const primaryRear = rearCams.find(d => {
+          const lbl = (d.label || '').toLowerCase();
+          return !auxiliaryKeywords.some(kw => lbl.includes(kw));
+        });
+
+        return (primaryRear || rearCams[0]).deviceId;
+      } catch (_) {
+        return null;
+      }
     }
 
     function syncCanvasResolution() {
@@ -809,7 +838,7 @@
           canvas.width = targetW;
           canvas.height = targetH;
           state.prevGrayFrame = null;
-          state.smoothBox.initialized = false;
+          trackSmooth.active = false;
         }
       }
     }
@@ -821,9 +850,6 @@
     window.addEventListener('resize', syncCanvasResolution);
     window.addEventListener('orientationchange', () => setTimeout(syncCanvasResolution, 150));
 
-    // =========================================================
-    // MOTOR DE ÁUDIO WEB AUDIO API (10 ALARMES)
-    // =========================================================
     let audioCtx = null;
     let alarmInterval = null;
     let activeNodes = [];
@@ -1016,99 +1042,6 @@
       }
     });
 
-    // =========================================================
-    // CONTROLE DE CÂMERA COM FALLBACK ROBUSTO PARA WEBVIEW/ANDROID
-    // =========================================================
-    async function configureHardwareZoom(track) {
-      state.hwZoomSupported = false;
-      state.hwZoomMin = 1.0;
-      state.hwZoomMax = 1.0;
-
-      if (!track || typeof track.getCapabilities !== 'function') {
-        zoomSlider.min = '1.0';
-        zoomSlider.max = '4.0';
-        if (state.zoom < 1.0) state.zoom = 1.0;
-        zoomSlider.value = state.zoom.toFixed(1);
-        zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
-        return;
-      }
-
-      try {
-        const caps = track.getCapabilities();
-        if (caps && caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
-          state.hwZoomSupported = true;
-          state.hwZoomMin = caps.zoom.min;
-          state.hwZoomMax = Math.min(8.0, caps.zoom.max);
-          zoomSlider.min = state.hwZoomMin.toFixed(1);
-          zoomSlider.max = Math.max(4.0, state.hwZoomMax).toFixed(1);
-
-          const settings = track.getSettings ? track.getSettings() : {};
-          state.zoom = typeof settings.zoom === 'number' ? settings.zoom : 1.0;
-          zoomSlider.value = state.zoom.toFixed(1);
-          zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
-        } else {
-          zoomSlider.min = '1.0';
-          zoomSlider.max = '4.0';
-          if (state.zoom < 1.0) state.zoom = 1.0;
-          zoomSlider.value = state.zoom.toFixed(1);
-          zoomValue.textContent = `${state.zoom.toFixed(1)}x`;
-        }
-      } catch (_) {}
-    }
-
-    async function applyHardwareOrDigitalZoom(newZoom) {
-      state.zoom = newZoom;
-      zoomSlider.value = newZoom.toFixed(1);
-      zoomValue.textContent = `${newZoom.toFixed(1)}x`;
-      state.prevGrayFrame = null;
-
-      if (state.hwZoomSupported && state.stream) {
-        const track = state.stream.getVideoTracks()[0];
-        if (track && typeof track.applyConstraints === 'function') {
-          const clampedHw = Math.max(state.hwZoomMin, Math.min(state.hwZoomMax, newZoom));
-          try {
-            await track.applyConstraints({ advanced: [{ zoom: clampedHw }] });
-          } catch (_) {}
-        }
-      }
-    }
-
-    async function refreshDeviceIds() {
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        state.videoDeviceIds = devices
-          .filter(d => d.kind === 'videoinput' && d.deviceId)
-          .map(d => d.deviceId);
-      } catch (_) {}
-    }
-
-    async function acquireStreamWithFallback(facing) {
-      const attempts = [
-        { audio: false, video: { facingMode: { exact: facing } } },
-        { audio: false, video: { facingMode: { ideal: facing } } },
-        { audio: false, video: true }
-      ];
-
-      if (state.videoDeviceIds.length > 1) {
-        const targetId = state.videoDeviceIds[state.currentDeviceIndex % state.videoDeviceIds.length];
-        if (targetId) {
-          attempts.unshift({ audio: false, video: { deviceId: { exact: targetId } } });
-        }
-      }
-
-      let lastErr = null;
-      for (const constraints of attempts) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia(constraints);
-          if (stream) return stream;
-        } catch (err) {
-          lastErr = err;
-        }
-      }
-      throw lastErr || new Error('Falha ao abrir fluxo de vídeo.');
-    }
-
     async function startCamera(preferredFacing = null) {
       cameraErrorOverlay.classList.add('hidden');
       if (preferredFacing) {
@@ -1117,15 +1050,11 @@
       syncCameraUiLabel();
 
       if (state.stream) {
-        state.stream.getTracks().forEach(t => {
-          try { t.stop(); } catch (_) {}
-        });
-        state.stream = null;
+        state.stream.getTracks().forEach(t => t.stop());
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        cameraErrorText.textContent = 'API de câmera indisponível neste navegador/WebView.';
-        cameraErrorDetail.textContent = 'navigator.mediaDevices.getUserMedia ausente (verifique HTTPS ou permissões do WebView).';
+        cameraErrorText.textContent = 'API de câmera indisponível neste dispositivo.';
         cameraErrorOverlay.classList.remove('hidden');
         return;
       }
@@ -1133,48 +1062,58 @@
       const facing = state.currentFacingMode;
 
       try {
-        state.stream = await acquireStreamWithFallback(facing);
+        const preferredId = await findPreferredDeviceId(facing);
+        let stream = null;
+
+        if (preferredId) {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: false,
+              video: { deviceId: { exact: preferredId } }
+            });
+          } catch (_) {
+            stream = null;
+          }
+        }
+
+        if (!stream) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: facing } }
+          });
+        }
+
+        state.stream = stream;
         video.srcObject = state.stream;
-        video.setAttribute('playsinline', '');
-        video.muted = true;
         await video.play();
 
-        await refreshDeviceIds();
-
-        const track = state.stream.getVideoTracks()[0];
-        const settings = track && track.getSettings ? track.getSettings() : {};
-        await configureHardwareZoom(track);
-
-        const actualFacing = settings.facingMode || facing;
-        state.isMirrorView = actualFacing === 'user';
+        state.isMirrorView = facing === 'user';
         state.prevGrayFrame = null;
-        state.smoothBox.initialized = false;
+        trackSmooth.active = false;
         syncCanvasResolution();
         syncCameraUiLabel();
       } catch (err) {
-        const errName = err && err.name ? err.name : 'ErroDesconhecido';
-        const errMsg = err && err.message ? err.message : String(err || 'Permissão negada');
-        cameraErrorText.textContent = 'Não foi possível iniciar a câmera.';
-        cameraErrorDetail.textContent = `${errName}: ${errMsg}`;
+        cameraErrorText.textContent = 'Toque abaixo para liberar a permissão da câmera.';
         cameraErrorOverlay.classList.remove('hidden');
       }
     }
 
-    btnSwitchCamera.addEventListener('click', () => {
-      const nextFacing = state.currentFacingMode === 'environment' ? 'user' : 'environment';
-      if (state.videoDeviceIds.length > 1) {
-        state.currentDeviceIndex = (state.currentDeviceIndex + 1) % state.videoDeviceIds.length;
+    btnCamRear.addEventListener('click', () => {
+      if (state.currentFacingMode !== 'environment' || !state.stream) {
+        startCamera('environment');
       }
-      startCamera(nextFacing);
+    });
+
+    btnCamFront.addEventListener('click', () => {
+      if (state.currentFacingMode !== 'user' || !state.stream) {
+        startCamera('user');
+      }
     });
 
     btnRetryCam.addEventListener('click', () => {
       startCamera(state.currentFacingMode);
     });
 
-    // =========================================================
-    // PROCESSAMENTO DE VÍDEO E DETECÇÃO DE ALTA SENSIBILIDADE
-    // =========================================================
     const procCanvas = document.createElement('canvas');
     const procW = 160;
     const procH = 120;
@@ -1182,9 +1121,7 @@
     procCanvas.height = procH;
     const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
 
-    function lerp(start, end, amt) {
-      return start + (end - start) * amt;
-    }
+    let smoothMotionPct = 0;
 
     function processFrameLoop() {
       try {
@@ -1209,12 +1146,8 @@
               baseCropH = vw / canvasRatio;
             }
 
-            const effectiveDigitalZoom = state.hwZoomSupported
-              ? (state.zoom > state.hwZoomMax ? state.zoom / state.hwZoomMax : 1.0)
-              : Math.max(1.0, state.zoom);
-
-            const cropW = Math.max(1, baseCropW / effectiveDigitalZoom);
-            const cropH = Math.max(1, baseCropH / effectiveDigitalZoom);
+            const cropW = Math.max(1, baseCropW);
+            const cropH = Math.max(1, baseCropH);
             const cropX = (vw - cropW) / 2;
             const cropY = (vh - cropH) / 2;
 
@@ -1246,8 +1179,8 @@
             const rx2 = Math.floor((state.roi.x + state.roi.w) * procW);
             const ry2 = Math.floor((state.roi.y + state.roi.h) * procH);
 
-            // Alta sensibilidade: detecta pequenas variações de luminância entre quadros
-            const pixelDiffThreshold = Math.max(4, Math.round(28 - (state.sensitivity * 0.24)));
+            // Sensibilidade calibrada para detectar movimentos sutis (limiar entre 6 e 42)
+            const pixelDiffThreshold = Math.max(6, Math.round(46 - (state.sensitivity * 0.41)));
             let changedPixels = 0;
             const totalRoiPixels = Math.max(1, (rx2 - rx1) * (ry2 - ry1));
 
@@ -1265,7 +1198,9 @@
                     if (x > maxX) maxX = x;
                     if (y < minY) minY = y;
                     if (y > maxY) maxY = y;
-                    activePoints.push({ x, y });
+                    if ((x + y) % 2 === 0) {
+                      activePoints.push({ x, y });
+                    }
                   }
                 }
               }
@@ -1273,15 +1208,21 @@
 
             state.prevGrayFrame = currentGray;
 
-            // Ganho ampliado para refletir até movimentos mínimos no medidor
-            const motionRatio = Math.min(100, Math.max(changedPixels > 0 ? 1 : 0, Math.round((changedPixels / totalRoiPixels) * 650)));
+            // Amplificação dinâmica de resposta conforme a sensibilidade escolhida
+            const gainMultiplier = 450 + (state.sensitivity * 6.5);
+            const rawMotionRatio = Math.min(100, (changedPixels / totalRoiPixels) * gainMultiplier);
+            smoothMotionPct = smoothMotionPct * 0.4 + rawMotionRatio * 0.6;
+            const motionRatio = Math.round(smoothMotionPct);
+
             motionReadout.textContent = `${motionRatio}%`;
             motionBar.style.width = `${motionRatio}%`;
 
-            const triggerThreshold = Math.max(1, Math.round(14 - (state.sensitivity * 0.13)));
-            const isMoving = motionRatio >= triggerThreshold && changedPixels >= 2;
+            // Limiar de disparo mais responsivo (1% em sensibilidade alta até ~28% em baixa)
+            const triggerThreshold = Math.max(1, Math.round(32 - (state.sensitivity * 0.31)));
+            const minChangedPixels = state.sensitivity >= 70 ? 2 : 4;
+            const isMoving = motionRatio >= triggerThreshold && changedPixels >= minChangedPixels;
 
-            if (isMoving || state.isAlarmTriggered) {
+            if (isMoving) {
               motionBar.classList.add('alert');
               motionReadout.classList.add('alert');
             } else {
@@ -1293,9 +1234,7 @@
             const scaleY = ch / procH;
 
             if (activePoints.length > 0) {
-              ctx.fillStyle = (isMoving || state.isAlarmTriggered)
-                ? 'rgba(244, 63, 94, 0.55)'
-                : 'rgba(52, 211, 153, 0.48)';
+              ctx.fillStyle = isMoving ? 'rgba(244, 63, 94, 0.55)' : 'rgba(52, 211, 153, 0.48)';
               const dotSize = Math.max(3, scaleX * 0.85);
               for (let i = 0; i < activePoints.length; i++) {
                 const pt = activePoints[i];
@@ -1303,71 +1242,63 @@
               }
             }
 
-            // Suavização temporal e interpolação da caixa de rastreamento (elimina flickering)
             if (activePoints.length >= 2 && maxX >= minX && maxY >= minY) {
               const targetX = minX * scaleX;
               const targetY = minY * scaleY;
               const targetW = Math.max(24, (maxX - minX + 1) * scaleX);
               const targetH = Math.max(24, (maxY - minY + 1) * scaleY);
 
-              if (!state.smoothBox.initialized) {
-                state.smoothBox = { x: targetX, y: targetY, w: targetW, h: targetH, initialized: true };
+              if (!trackSmooth.active || trackSmooth.holdFrames <= 0) {
+                trackSmooth.x = targetX;
+                trackSmooth.y = targetY;
+                trackSmooth.w = targetW;
+                trackSmooth.h = targetH;
               } else {
-                const smoothFactor = 0.28;
-                state.smoothBox.x = lerp(state.smoothBox.x, targetX, smoothFactor);
-                state.smoothBox.y = lerp(state.smoothBox.y, targetY, smoothFactor);
-                state.smoothBox.w = lerp(state.smoothBox.w, targetW, smoothFactor);
-                state.smoothBox.h = lerp(state.smoothBox.h, targetH, smoothFactor);
+                const alpha = 0.28;
+                trackSmooth.x += (targetX - trackSmooth.x) * alpha;
+                trackSmooth.y += (targetY - trackSmooth.y) * alpha;
+                trackSmooth.w += (targetW - trackSmooth.w) * alpha;
+                trackSmooth.h += (targetH - trackSmooth.h) * alpha;
               }
 
-              state.trackHoldFrames = 14;
-              if (isMoving || state.isAlarmTriggered) {
-                state.lastTrackIsCritical = true;
-              } else if (state.trackHoldFrames <= 6) {
-                state.lastTrackIsCritical = false;
-              }
-            } else if (state.trackHoldFrames > 0) {
-              state.trackHoldFrames--;
-              if (state.trackHoldFrames === 0) {
-                state.smoothBox.initialized = false;
-                state.lastTrackIsCritical = false;
+              trackSmooth.active = true;
+              trackSmooth.holdFrames = 14;
+              trackSmooth.isCritical = isMoving;
+            } else if (trackSmooth.holdFrames > 0) {
+              trackSmooth.holdFrames--;
+              if (trackSmooth.holdFrames === 0) {
+                trackSmooth.active = false;
               }
             }
 
-            if (state.trackHoldFrames > 0 && state.smoothBox.initialized) {
-              const alpha = Math.min(1, state.trackHoldFrames / 5);
-              const isCritical = state.lastTrackIsCritical || state.isAlarmTriggered;
-              const strokeColor = isCritical ? '#f43f5e' : '#10b981';
+            if (trackSmooth.active && trackSmooth.holdFrames > 0) {
+              const fadeAlpha = Math.min(1, trackSmooth.holdFrames / 6);
+              const isCrit = trackSmooth.isCritical || state.isAlarmTriggered;
+              const strokeColor = isCrit ? `rgba(244, 63, 94, ${fadeAlpha})` : `rgba(16, 185, 129, ${fadeAlpha})`;
+              const pillBg = isCrit ? `rgba(190, 18, 60, ${0.9 * fadeAlpha})` : `rgba(6, 95, 70, ${0.9 * fadeAlpha})`;
+              const labelText = isCrit ? 'ALVO CRÍTICO' : 'RASTREANDO';
 
               ctx.save();
-              ctx.globalAlpha = alpha;
-
-              const bx = state.smoothBox.x;
-              const by = state.smoothBox.y;
-              const bw = state.smoothBox.w;
-              const bh = state.smoothBox.h;
-
               ctx.strokeStyle = strokeColor;
               ctx.lineWidth = 2.5;
-              ctx.strokeRect(bx, by, bw, bh);
+              ctx.strokeRect(trackSmooth.x, trackSmooth.y, trackSmooth.w, trackSmooth.h);
 
-              const labelText = isCritical ? 'ALVO CRÍTICO' : 'RASTREANDO';
               ctx.font = 'bold 11px monospace';
               const textMetrics = ctx.measureText(labelText);
-              const pillW = textMetrics.width + 12;
-              const pillH = 18;
-              const pillX = Math.max(4, Math.min(cw - pillW - 4, bx));
-              const pillY = Math.max(4, by - pillH - 4);
+              const padX = 6;
+              const badgeW = textMetrics.width + padX * 2;
+              const badgeH = 18;
+              const badgeX = Math.max(4, Math.min(cw - badgeW - 4, trackSmooth.x));
+              const badgeY = Math.max(4, trackSmooth.y - badgeH - 4);
 
-              ctx.fillStyle = isCritical ? 'rgba(159, 18, 57, 0.92)' : 'rgba(6, 78, 59, 0.92)';
-              ctx.fillRect(pillX, pillY, pillW, pillH);
+              ctx.fillStyle = pillBg;
+              ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
 
-              ctx.fillStyle = '#ffffff';
-              ctx.fillText(labelText, pillX + 6, pillY + 13);
+              ctx.fillStyle = `rgba(255, 255, 255, ${fadeAlpha})`;
+              ctx.fillText(labelText, badgeX + padX, badgeY + 13);
               ctx.restore();
             }
 
-            // Máscara e retângulo da Área de Foco (ROI)
             const boxX = state.roi.x * cw;
             const boxY = state.roi.y * ch;
             const boxW = state.roi.w * cw;
@@ -1379,9 +1310,9 @@
             ctx.fillRect(0, boxY, boxX, boxH);
             ctx.fillRect(boxX + boxW, boxY, cw - (boxX + boxW), boxH);
 
-            ctx.strokeStyle = state.isAlarmTriggered
-              ? '#f43f5e'
-              : (state.isArmed ? (isMoving ? '#ef4444' : '#38bdf8') : '#38bdf8');
+            ctx.strokeStyle = (state.isArmed || state.isAlarmTriggered)
+              ? ((isMoving || state.isAlarmTriggered) ? '#ef4444' : '#38bdf8')
+              : '#38bdf8';
             ctx.lineWidth = 2.5;
             ctx.setLineDash([8, 6]);
             ctx.strokeRect(boxX, boxY, boxW, boxH);
@@ -1399,7 +1330,7 @@
             if (state.isArmed && !state.isAlarmTriggered) {
               if (isMoving) {
                 state.consecutiveHits++;
-                if (state.consecutiveHits >= 1) {
+                if (state.consecutiveHits >= 2) {
                   triggerAlarm();
                 }
               } else {
@@ -1413,9 +1344,6 @@
       requestAnimationFrame(processFrameLoop);
     }
 
-    // =========================================================
-    // CONTROLES DE ROI, SLIDERS E ARME (SEM MODAL DE TELA CHEIA)
-    // =========================================================
     function updateRoiSize(sizePct) {
       const norm = sizePct / 100;
       const centerX = state.roi.x + state.roi.w / 2;
@@ -1435,11 +1363,6 @@
       state.focusSizePct = parseInt(e.target.value, 10);
       focusSizeValue.textContent = `${state.focusSizePct}%`;
       updateRoiSize(state.focusSizePct);
-    });
-
-    zoomSlider.addEventListener('input', (e) => {
-      const val = parseFloat(e.target.value);
-      applyHardwareOrDigitalZoom(val);
     });
 
     btnCenterFocus.addEventListener('click', () => {
@@ -1517,50 +1440,61 @@
       }
     }
 
+    function getArmIdleButtonText() {
+      return state.armDelaySeconds === 0
+        ? 'Ativar Sensor (Imediato)'
+        : `Ativar Sensor (Timer ${state.armDelaySeconds}s)`;
+    }
+
+    timerOptionBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const secs = parseInt(btn.getAttribute('data-seconds'), 10);
+        state.armDelaySeconds = secs;
+        timerOptionBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        timerSelectedBadge.textContent = secs === 0 ? 'Imediato' : `Timer ${secs}s`;
+        if (!state.isArmed && !state.isCountingDown && !state.isAlarmTriggered) {
+          btnArmText.textContent = getArmIdleButtonText();
+        }
+      });
+    });
+
     btnArmToggle.addEventListener('click', () => {
       initAudioContext();
       if (state.isTestingSound) stopSoundTest();
 
       if (state.isArmed || state.isCountingDown || state.isAlarmTriggered) {
         disarmSystem();
+      } else if (state.armDelaySeconds === 0) {
+        requestScreenWakeLock();
+        activateSensorNow();
       } else {
-        startArmCountdown();
+        startArmCountdown(state.armDelaySeconds);
       }
     });
 
     btnCancelCountdown.addEventListener('click', () => disarmSystem());
 
-    function startArmCountdown() {
-      const delay = parseInt(timerSelect.value, 10);
-      state.armDelaySeconds = Number.isNaN(delay) ? 5 : delay;
-
-      requestScreenWakeLock();
-
-      if (state.armDelaySeconds <= 0) {
-        activateSensorNow();
-        return;
-      }
-
+    function startArmCountdown(durationSeconds = 5) {
       state.isCountingDown = true;
-      let secondsLeft = state.armDelaySeconds;
+      let secondsLeft = durationSeconds;
       countdownNumber.textContent = secondsLeft;
       countdownOverlay.classList.remove('hidden');
 
       statusDot.className = 'status-dot amber';
-      statusSubtitle.classList.remove('alarm-active');
-      statusSubtitle.textContent = `Contagem regressiva (${secondsLeft}s)...`;
+      statusSubtitle.textContent = `Contagem regressiva (${durationSeconds}s)...`;
 
-      btnArmToggle.classList.remove('armed');
+      btnArmToggle.classList.remove('armed', 'alarm-active');
       btnArmToggle.classList.add('counting');
-      syncArmButtonLabel();
+      btnArmText.textContent = 'Cancelar Ativação';
 
       playBeepTick(750, 0.12);
+      requestScreenWakeLock();
 
       state.countdownTimer = setInterval(() => {
         secondsLeft--;
         if (secondsLeft > 0) {
           countdownNumber.textContent = secondsLeft;
-          statusSubtitle.textContent = `Contagem regressiva (${secondsLeft}s)...`;
           playBeepTick(750, 0.12);
         } else {
           clearInterval(state.countdownTimer);
@@ -1579,26 +1513,23 @@
       playBeepTick(1350, 0.25);
 
       statusDot.className = 'status-dot emerald';
-      statusSubtitle.classList.remove('alarm-active');
       statusSubtitle.textContent = 'SENSOR ARMADO • VIGILÂNCIA ATIVA';
 
-      btnArmToggle.classList.remove('counting');
+      btnArmToggle.classList.remove('counting', 'alarm-active');
       btnArmToggle.classList.add('armed');
-      syncArmButtonLabel();
+      btnArmText.textContent = 'Desativar Sensor';
     }
 
     function triggerAlarm() {
       state.isAlarmTriggered = true;
       const now = new Date();
-      viewport.classList.add('alarm-border');
 
       statusDot.className = 'status-dot rose';
-      statusSubtitle.classList.add('alarm-active');
-      statusSubtitle.textContent = `ALARME DISPARADO (${now.toLocaleTimeString('pt-BR')}) • RASTREANDO`;
+      statusSubtitle.textContent = `ALARME DISPARADO (${now.toLocaleTimeString('pt-BR')})`;
 
       btnArmToggle.classList.remove('counting');
-      btnArmToggle.classList.add('armed');
-      syncArmButtonLabel();
+      btnArmToggle.classList.add('armed', 'alarm-active');
+      btnArmText.textContent = 'SILENCIAR E DESATIVAR';
 
       startAlarmSound(alarmSelect.value);
       if (navigator.vibrate) {
@@ -1620,23 +1551,21 @@
       releaseScreenWakeLock();
 
       countdownOverlay.classList.add('hidden');
-      viewport.classList.remove('alarm-border');
 
       statusDot.className = 'status-dot';
-      statusSubtitle.classList.remove('alarm-active');
       statusSubtitle.textContent = 'Sistema em Espera';
 
-      btnArmToggle.classList.remove('armed', 'counting');
-      syncArmButtonLabel();
+      btnArmToggle.classList.remove('armed', 'counting', 'alarm-active');
+      btnArmText.textContent = getArmIdleButtonText();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      syncArmButtonLabel();
       syncCameraUiLabel();
       syncCanvasResolution();
-      setTimeout(() => startCamera(), 300);
+      setTimeout(() => startCamera('environment'), 300);
       requestAnimationFrame(processFrameLoop);
     });
   </script>
 </body>
 </html>
+```
