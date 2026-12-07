@@ -43,6 +43,7 @@
       -webkit-user-select: none;
     }
 
+    /* Cabeçalho */
     header {
       width: 100%;
       background-color: #0f172a;
@@ -138,6 +139,7 @@
       text-overflow: ellipsis;
     }
 
+    /* Barra de Seleção de Câmera */
     #cameraSwitchBar {
       width: 100%;
       background-color: #020617;
@@ -183,6 +185,7 @@
       transform: scale(0.97);
     }
 
+    /* Seletor de Timer */
     .timer-selector-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -214,6 +217,7 @@
       transform: scale(0.97);
     }
 
+    /* Layout Principal */
     main {
       flex: 1;
       width: 100%;
@@ -246,6 +250,7 @@
       gap: 12px;
     }
 
+    /* Visor da Câmera */
     #cameraViewport {
       position: relative;
       width: 100%;
@@ -401,6 +406,7 @@
       margin-top: 8px;
     }
 
+    /* Cartões de Controle */
     .card {
       background-color: #0f172a;
       border: 1px solid #1e293b;
@@ -481,6 +487,7 @@
       border: 1px solid rgba(244, 63, 94, 0.35);
     }
 
+    /* Botões */
     .btn {
       width: 100%;
       border: none;
@@ -573,6 +580,7 @@
 </head>
 <body>
 
+  <!-- Cabeçalho com Ícone Olho Digital -->
   <header>
     <div class="header-left">
       <div class="app-logo-icon" aria-hidden="true">
@@ -588,7 +596,7 @@
       <div id="statusDot" class="status-dot"></div>
       <div style="min-width: 0;">
         <div class="title-row">
-          <h1 class="app-title">QAP Total</h1>
+          <h1 class="app-title">QAP TOTAL</h1>
           <span class="build-badge">Build 1.0</span>
         </div>
         <p id="statusSubtitle" class="status-subtitle">Sistema em Espera</p>
@@ -596,6 +604,7 @@
     </div>
   </header>
 
+  <!-- Barra de Seleção de Câmera (Traseira Principal e Frontal) -->
   <div id="cameraSwitchBar">
     <span style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
       Câmera: <strong id="currentCamLabel" style="color: #38bdf8;">Traseira Principal</strong>
@@ -606,12 +615,15 @@
     </div>
   </div>
 
+  <!-- Conteúdo Principal -->
   <main>
+    <!-- Visor da Câmera -->
     <section class="col-left">
       <div id="cameraViewport">
         <video id="videoInput" autoplay playsinline muted></video>
         <canvas id="outputCanvas"></canvas>
 
+        <!-- Telemetria Superior -->
         <div class="hud-top">
           <div class="hud-pill">
             <span class="hud-pill-label">Movimento</span>
@@ -622,12 +634,14 @@
           </div>
         </div>
 
+        <!-- Barra de Nível Inferior -->
         <div class="hud-bottom">
           <div class="bar-track">
             <div id="motionBar"></div>
           </div>
         </div>
 
+        <!-- Contagem Regressiva -->
         <div id="countdownOverlay" class="viewport-overlay hidden">
           <span class="countdown-title">Armando Sensor em</span>
           <div id="countdownNumber">5</div>
@@ -635,6 +649,7 @@
           <button id="btnCancelCountdown" class="btn btn-small">Cancelar</button>
         </div>
 
+        <!-- Erro / Permissão da Câmera -->
         <div id="cameraErrorOverlay" class="viewport-overlay hidden">
           <p id="cameraErrorText" style="font-size: 13px; color: #fb7185; font-weight: 600; margin: 0 0 12px 0;">
             Não foi possível acessar a câmera.
@@ -644,6 +659,7 @@
       </div>
     </section>
 
+    <!-- Painel de Controles -->
     <section class="col-right">
       <div class="card">
         <div class="control-group">
@@ -718,6 +734,7 @@
   </main>
 
   <script>
+    // Estado global da aplicação
     const state = {
       currentFacingMode: 'environment',
       isMirrorView: false,
@@ -738,6 +755,7 @@
       wakeLock: null
     };
 
+    // Estado suavizado para caixa de rastreamento sem flickering
     const trackSmooth = {
       active: false,
       x: 0,
@@ -784,6 +802,7 @@
     const btnTestSound = document.getElementById('btnTestSound');
     const btnTestSoundText = document.getElementById('btnTestSoundText');
 
+    // Sincroniza rótulos e estado visual dos botões de câmera
     function syncCameraUiLabel() {
       const isFront = state.currentFacingMode === 'user';
       const text = isFront ? 'Frontal' : 'Traseira Principal';
@@ -793,6 +812,7 @@
       btnCamFront.classList.toggle('active', isFront);
     }
 
+    // Seleciona a lente traseira principal (filtrando lentes auxiliares) ou frontal
     async function findPreferredDeviceId(facing) {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
@@ -828,6 +848,7 @@
       }
     }
 
+    // Ajusta a resolução interna do canvas ao tamanho do visor
     function syncCanvasResolution() {
       const rect = viewport.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
@@ -850,21 +871,50 @@
     window.addEventListener('resize', syncCanvasResolution);
     window.addEventListener('orientationchange', () => setTimeout(syncCanvasResolution, 150));
 
+    // =========================================================
+    // MOTOR DE ÁUDIO WEB AUDIO API (10 ALARMES + DESBLOQUEIO ANDROID)
+    // =========================================================
     let audioCtx = null;
     let alarmInterval = null;
     let activeNodes = [];
+    let keepAliveOsc = null;
 
     function initAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
         }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        // Toca um pulso silencioso e mantém um oscilador de ganho zero ativo para impedir
+        // que a WebView do Android suspenda o AudioContext antes do disparo automático
+        if (audioCtx && !keepAliveOsc) {
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audioCtx.destination);
+          source.start(0);
+
+          const osc = audioCtx.createOscillator();
+          const silentGain = audioCtx.createGain();
+          silentGain.gain.value = 0.00001;
+          osc.frequency.value = 30;
+          osc.connect(silentGain);
+          silentGain.connect(audioCtx.destination);
+          osc.start(0);
+          keepAliveOsc = osc;
+        }
+      } catch (_) {}
     }
+
+    // Desbloqueia o AudioContext no primeiro toque/clique em qualquer lugar da tela
+    ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
+      window.addEventListener(evt, () => initAudioContext(), { passive: true });
+    });
 
     function stopAlarmSound() {
       if (alarmInterval) {
@@ -881,22 +931,29 @@
     function playBeepTick(freq = 880, duration = 0.12) {
       initAudioContext();
       if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
     }
 
     function startAlarmSound(presetIndex) {
       stopAlarmSound();
       initAudioContext();
       if (!audioCtx) return;
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
 
       const compressor = audioCtx.createDynamicsCompressor();
       compressor.threshold.setValueAtTime(-6, audioCtx.currentTime);
@@ -926,12 +983,14 @@
         const osc = createOsc('sawtooth', 780);
         let high = false;
         alarmInterval = setInterval(() => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           high = !high;
           osc.frequency.setValueAtTime(high ? 1180 : 760, audioCtx.currentTime);
         }, 280);
       } else if (idx === 1) {
         const osc = createOsc('sawtooth', 420);
         const sweep = () => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           const now = audioCtx.currentTime;
           osc.frequency.cancelScheduledValues(now);
           osc.frequency.setValueAtTime(380, now);
@@ -945,6 +1004,7 @@
         const osc2 = createOsc('square', 233);
         let on = true;
         alarmInterval = setInterval(() => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           on = !on;
           masterGain.gain.setValueAtTime(on ? 1.0 : 0.0, audioCtx.currentTime);
           osc1.frequency.setValueAtTime(185, audioCtx.currentTime);
@@ -954,6 +1014,7 @@
         const osc = createOsc('square', 1950);
         let step = 0;
         alarmInterval = setInterval(() => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           step = (step + 1) % 4;
           const active = step < 3;
           masterGain.gain.setValueAtTime(active ? 1.0 : 0.0, audioCtx.currentTime);
@@ -964,6 +1025,7 @@
         const osc2 = createOsc('sawtooth', 605);
         let up = true;
         alarmInterval = setInterval(() => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           const now = audioCtx.currentTime;
           osc.frequency.linearRampToValueAtTime(up ? 1450 : 580, now + 0.55);
           osc2.frequency.linearRampToValueAtTime(up ? 1458 : 585, now + 0.55);
@@ -973,12 +1035,14 @@
         const osc = createOsc('square', 2850);
         let toggle = false;
         alarmInterval = setInterval(() => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           toggle = !toggle;
           osc.frequency.setValueAtTime(toggle ? 3200 : 2650, audioCtx.currentTime);
         }, 90);
       } else if (idx === 6) {
         const osc = createOsc('sine', 1450);
         const triggerPing = () => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           const now = audioCtx.currentTime;
           masterGain.gain.cancelScheduledValues(now);
           masterGain.gain.setValueAtTime(1.0, now);
@@ -992,6 +1056,7 @@
         const osc = createOsc('sawtooth', 980);
         let phase = 0;
         alarmInterval = setInterval(() => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           phase = (phase + 1) % 3;
           const freqs = [980, 1480, 740];
           osc.frequency.setValueAtTime(freqs[phase], audioCtx.currentTime);
@@ -1000,6 +1065,7 @@
         const osc = createOsc('square', 880);
         let high = false;
         alarmInterval = setInterval(() => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           high = !high;
           osc.frequency.setValueAtTime(high ? 1320 : 880, audioCtx.currentTime);
         }, 170);
@@ -1008,6 +1074,7 @@
         const osc2 = createOsc('square', 1800);
         let tick = 0;
         alarmInterval = setInterval(() => {
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           tick++;
           const f1 = 750 + ((tick * 370) % 1600);
           osc1.frequency.setValueAtTime(f1, audioCtx.currentTime);
@@ -1017,6 +1084,7 @@
     }
 
     btnTestSound.addEventListener('click', () => {
+      initAudioContext();
       if (!state.isTestingSound) {
         state.isTestingSound = true;
         startAlarmSound(alarmSelect.value);
@@ -1037,11 +1105,14 @@
     }
 
     alarmSelect.addEventListener('change', () => {
-      if (state.isTestingSound) {
+      if (state.isTestingSound || state.isAlarmTriggered) {
         startAlarmSound(alarmSelect.value);
       }
     });
 
+    // =========================================================
+    // INICIALIZAÇÃO E ALTERNÂNCIA DE CÂMERA
+    // =========================================================
     async function startCamera(preferredFacing = null) {
       cameraErrorOverlay.classList.add('hidden');
       if (preferredFacing) {
@@ -1114,6 +1185,9 @@
       startCamera(state.currentFacingMode);
     });
 
+    // =========================================================
+    // PROCESSAMENTO DE VÍDEO E RASTREAMENTO ULTRA-RESPONSIVO
+    // =========================================================
     const procCanvas = document.createElement('canvas');
     const procW = 160;
     const procH = 120;
@@ -1179,8 +1253,10 @@
             const rx2 = Math.floor((state.roi.x + state.roi.w) * procW);
             const ry2 = Math.floor((state.roi.y + state.roi.h) * procH);
 
-            // Sensibilidade calibrada para detectar movimentos sutis (limiar entre 6 e 42)
-            const pixelDiffThreshold = Math.max(6, Math.round(46 - (state.sensitivity * 0.41)));
+            // Curva ultra-responsiva: pixelDiffThreshold entre 4 (sens. 98%) e 28 (sens. 10%)
+            const sensNorm = Math.max(0, Math.min(1, (state.sensitivity - 10) / 88));
+            const pixelDiffThreshold = Math.max(4, Math.min(28, Math.round(28 - sensNorm * 24)));
+
             let changedPixels = 0;
             const totalRoiPixels = Math.max(1, (rx2 - rx1) * (ry2 - ry1));
 
@@ -1208,18 +1284,18 @@
 
             state.prevGrayFrame = currentGray;
 
-            // Amplificação dinâmica de resposta conforme a sensibilidade escolhida
-            const gainMultiplier = 450 + (state.sensitivity * 6.5);
+            // Amplificação proporcional à sensibilidade
+            const gainMultiplier = 750 + (sensNorm * 1650);
             const rawMotionRatio = Math.min(100, (changedPixels / totalRoiPixels) * gainMultiplier);
-            smoothMotionPct = smoothMotionPct * 0.4 + rawMotionRatio * 0.6;
-            const motionRatio = Math.round(smoothMotionPct);
+            smoothMotionPct = smoothMotionPct * 0.25 + rawMotionRatio * 0.75;
+            const motionRatio = Math.max(changedPixels > 0 ? 1 : 0, Math.round(smoothMotionPct));
 
             motionReadout.textContent = `${motionRatio}%`;
             motionBar.style.width = `${motionRatio}%`;
 
-            // Limiar de disparo mais responsivo (1% em sensibilidade alta até ~28% em baixa)
-            const triggerThreshold = Math.max(1, Math.round(32 - (state.sensitivity * 0.31)));
-            const minChangedPixels = state.sensitivity >= 70 ? 2 : 4;
+            // Limiar de disparo entre 2% (sens. alta) e 20% (sens. baixa), com 1 a 3 pixels alterados
+            const triggerThreshold = Math.max(2, Math.min(20, Math.round(20 - sensNorm * 18)));
+            const minChangedPixels = state.sensitivity >= 65 ? 1 : (state.sensitivity >= 35 ? 2 : 3);
             const isMoving = motionRatio >= triggerThreshold && changedPixels >= minChangedPixels;
 
             if (isMoving) {
@@ -1234,7 +1310,7 @@
             const scaleY = ch / procH;
 
             if (activePoints.length > 0) {
-              ctx.fillStyle = isMoving ? 'rgba(244, 63, 94, 0.55)' : 'rgba(52, 211, 153, 0.48)';
+              ctx.fillStyle = isMoving ? 'rgba(244, 63, 94, 0.58)' : 'rgba(52, 211, 153, 0.48)';
               const dotSize = Math.max(3, scaleX * 0.85);
               for (let i = 0; i < activePoints.length; i++) {
                 const pt = activePoints[i];
@@ -1242,7 +1318,7 @@
               }
             }
 
-            if (activePoints.length >= 2 && maxX >= minX && maxY >= minY) {
+            if (changedPixels >= minChangedPixels && maxX >= minX && maxY >= minY) {
               const targetX = minX * scaleX;
               const targetY = minY * scaleY;
               const targetW = Math.max(24, (maxX - minX + 1) * scaleX);
@@ -1299,6 +1375,7 @@
               ctx.restore();
             }
 
+            // Desenho da Área de Foco (ROI)
             const boxX = state.roi.x * cw;
             const boxY = state.roi.y * ch;
             const boxW = state.roi.w * cw;
@@ -1327,14 +1404,13 @@
             ctx.moveTo(boxX + boxW - cLen, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH - cLen);
             ctx.stroke();
 
+            // Disparo imediato no primeiro hit (sem atraso multi-frame) quando armado
             if (state.isArmed && !state.isAlarmTriggered) {
               if (isMoving) {
-                state.consecutiveHits++;
-                if (state.consecutiveHits >= 2) {
-                  triggerAlarm();
-                }
+                state.consecutiveHits = 1;
+                triggerAlarm();
               } else {
-                state.consecutiveHits = Math.max(0, state.consecutiveHits - 1);
+                state.consecutiveHits = 0;
               }
             }
           }
@@ -1344,6 +1420,9 @@
       requestAnimationFrame(processFrameLoop);
     }
 
+    // =========================================================
+    // CONTROLES DE ROI, SLIDERS E ARME
+    // =========================================================
     function updateRoiSize(sizePct) {
       const norm = sizePct / 100;
       const centerX = state.roi.x + state.roi.w / 2;
@@ -1448,6 +1527,7 @@
 
     timerOptionBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
+        initAudioContext();
         const secs = parseInt(btn.getAttribute('data-seconds'), 10);
         state.armDelaySeconds = secs;
         timerOptionBtns.forEach(b => b.classList.remove('active'));
@@ -1507,6 +1587,7 @@
     }
 
     function activateSensorNow() {
+      initAudioContext();
       state.isArmed = true;
       state.consecutiveHits = 0;
       state.prevGrayFrame = null;
@@ -1521,6 +1602,7 @@
     }
 
     function triggerAlarm() {
+      if (state.isAlarmTriggered) return;
       state.isAlarmTriggered = true;
       const now = new Date();
 
