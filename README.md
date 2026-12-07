@@ -1,18 +1,26 @@
 # QAP Total
 
-Aplicativo de sensor de movimento digital para Android baseado em WebView/Capacitor, com processamento local de vídeo, rastreamento de alvos em tempo real e alarme sonoro contínuo sem modais bloqueadores na tela.
+O **QAP Total** transforma um celular Android antigo ou parado em um sensor de movimento com alarme sonoro na hora, tudo rodando direto no aparelho, sem depender de nuvem ou assinatura.
 
-## Principais recursos
+## Por que ele existe
 
-* Alternância direta entre **Traseira Principal** e **Frontal**
-* Ajuste de **sensibilidade** e **área de foco** (ROI) interativa arrastável na tela
-* Rastreamento visual suavizado sem tremulação, mantendo o monitoramento ativo mesmo quando o alarme dispara
-* Seletor de ativação com **Início Imediato**, **Timer 3s** e **Timer 5s**
-* Gerador de áudio via **Web Audio API** com **10 tipos de alarme sonoro** e botão de teste
-* Ícone de olho digital integrado ao app e ao pacote Android (`mipmap-*`)
+A ideia nasceu para dar utilidade prática a um aparelho encostado quando você precisa de um olho atento rápido e barato: vigiar um acesso, acompanhar um ponto específico ou ter um alerta sonoro imediato sem instalar sistemas pesados cheios de propaganda.
 
-## Download e instalação
+## O que ele faz na prática
 
-1. Acesse a aba **Releases** do repositório e baixe o arquivo **`QAP-Total.apk`**.
-2. No celular Android, permita a instalação de apps de fontes desconhecidas se solicitado e instale o APK.
-3. Abra o **QAP Total** e libere a permissão de **Câmera** quando solicitado.
+* Usa a câmera (**Traseira Principal** ou **Frontal**) para observar a cena e destacar o que se mexe na tela, sem ficar piscando ou tampando a imagem com janelas na hora do alerta
+* Permite ajustar a sensibilidade e arrastar a área de foco para ignorar cantos irrelevantes
+* Conta com início imediato ou contagem de 3 e 5 segundos para você sair do quadro antes de armar
+* Toca 10 tipos de sirene e alertas sonoros no próprio aparelho assim que o movimento passa do limite
+
+## Onde pode ajudar
+
+* **Vigilância rápida e improviso:** monitorar uma porta, corredor, garagem, quintal ou ponto de passagem quando você está por perto ou de olho no aparelho
+* **Acompanhamento de áreas e materiais:** avisar se alguém ou algo entrou numa zona delimitada de um espaço, obra ou depósito
+* **Reaproveitamento de celular:** dar nova função a um smartphone guardado na gaveta em vez de deixá-lo parado
+
+## Como baixar e instalar
+
+1. Vá até a aba **Releases** aqui no repositório e baixe o **`QAP-Total.apk`**.
+2. No celular, autorize a instalação de fontes desconhecidas se o Android pedir e conclua a instalação.
+3. Abra o app e permita o uso da câmera para começar a usar.
