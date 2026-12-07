@@ -26,3 +26,15 @@ A ideia nasceu para dar utilidade prática a um aparelho encostado quando você 
 3. Abra o app e permita o uso da câmera para começar a usar.
 
 > **Observação:** caso a câmera não abra na primeira vez, feche o aplicativo e abra novamente.
+
+
+<div style="margin-top: 16px; padding: 10px; border-top: 1px solid #333; text-align: center; font-size: 13px; color: #ccc;">
+  <div>☕ Curtiu o app? <strong>Me pague um cafezinho!</strong></div>
+  <div style="margin-top: 6px;">
+    <span id="pix-key" style="user-select: all; color: #fff; font-weight: bold;">elysson.moura@gmail.com</span>
+    <button onclick="navigator.clipboard.writeText('elysson.moura@gmail.com'); this.innerText='Copiado!'; setTimeout(()=>this.innerText='Copiar Pix', 2000);" 
+            style="margin-left: 8px; padding: 4px 10px; background: #2e7d32; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">
+      Copiar Pix
+    </button>
+  </div>
+</div>
