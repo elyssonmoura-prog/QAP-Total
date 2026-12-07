@@ -24,3 +24,5 @@ A ideia nasceu para dar utilidade prática a um aparelho encostado quando você 
 1. Vá até a aba **Releases** aqui no repositório e baixe o **`QAP-Total.apk`**.
 2. No celular, autorize a instalação de fontes desconhecidas se o Android pedir e conclua a instalação.
 3. Abra o app e permita o uso da câmera para começar a usar.
+
+> **Observação:** caso a câmera não abra na primeira vez, feche o aplicativo e abra novamente.
