@@ -8,7 +8,7 @@ A ideia nasceu para dar utilidade prática a um aparelho encostado quando você 
 
 ## O que ele faz na prática
 
-* Usa a câmera (**Traseira Principal** ou **Frontal**) para observar a cena e destacar o que se mexe na tela, sem ficar piscando ou tampando a imagem com janelas na hora do alerta
+* Usa a câmera (**Traseira Principal** ou **Frontal**) para observar a cena e destacar o que se mexe na tela
 * Permite ajustar a sensibilidade e arrastar a área de foco para ignorar cantos irrelevantes
 * Conta com início imediato ou contagem de 3 e 5 segundos para você sair do quadro antes de armar
 * Toca 10 tipos de sirene e alertas sonoros no próprio aparelho assim que o movimento passa do limite
