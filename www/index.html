@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -139,6 +138,21 @@
       text-overflow: ellipsis;
     }
 
+    .header-clips-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background-color: #082f49;
+      color: #7dd3fc;
+      border: 1px solid #0284c7;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     /* Barra de Seleção de Câmera */
     #cameraSwitchBar {
       width: 100%;
@@ -185,14 +199,18 @@
       transform: scale(0.97);
     }
 
-    /* Seletor de Timer */
-    .timer-selector-group {
+    /* Seletores de Timer e Modo de Alarme */
+    .timer-selector-group, .mode-selector-group {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
 
-    .timer-option-btn {
+    .mode-selector-group {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .timer-option-btn, .mode-option-btn {
       padding: 9px 6px;
       border-radius: 10px;
       font-size: 11px;
@@ -213,7 +231,14 @@
       box-shadow: 0 2px 10px rgba(5, 150, 105, 0.35);
     }
 
-    .timer-option-btn:active {
+    .mode-option-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+    }
+
+    .timer-option-btn:active, .mode-option-btn:active {
       transform: scale(0.97);
     }
 
@@ -339,6 +364,23 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .rec-badge {
+      position: absolute;
+      top: 46px;
+      left: 10px;
+      background-color: rgba(190, 18, 60, 0.92);
+      color: #ffffff;
+      border: 1px solid #fda4af;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-family: monospace;
+      font-weight: 800;
+      z-index: 12;
+      pointer-events: none;
+      animation: pulseDot 0.8s infinite;
     }
 
     .hud-bottom {
@@ -576,11 +618,117 @@
       background-color: #0284c7;
       color: #ffffff;
     }
+
+    /* Gaveta de Clipes Salvos */
+    .clips-panel {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.96);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .clips-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 12px;
+    }
+
+    .clip-player-box {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-player-box video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      background-color: #000;
+    }
+
+    .clip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-item {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .clip-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .clip-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clip-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-family: monospace;
+    }
+
+    .clip-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .clip-btn-play {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid #38bdf8;
+      background-color: #0284c7;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .clip-btn-del {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #f43f5e;
+      background-color: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Cabeçalho com Ícone Olho Digital -->
+  <!-- Cabeçalho com Ícone Olho Digital e Botão de Clipes -->
   <header>
     <div class="header-left">
       <div class="app-logo-icon" aria-hidden="true">
@@ -602,9 +750,10 @@
         <p id="statusSubtitle" class="status-subtitle">Sistema em Espera</p>
       </div>
     </div>
+    <button id="btnOpenClips" type="button" class="header-clips-btn">Clipes (<span id="clipsCountBadge">0</span>)</button>
   </header>
 
-  <!-- Barra de Seleção de Câmera (Traseira Principal e Frontal) -->
+  <!-- Barra de Seleção de Câmera -->
   <div id="cameraSwitchBar">
     <span style="font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
       Câmera: <strong id="currentCamLabel" style="color: #38bdf8;">Traseira Principal</strong>
@@ -617,13 +766,11 @@
 
   <!-- Conteúdo Principal -->
   <main>
-    <!-- Visor da Câmera -->
     <section class="col-left">
       <div id="cameraViewport">
         <video id="videoInput" autoplay playsinline muted></video>
         <canvas id="outputCanvas"></canvas>
 
-        <!-- Telemetria Superior -->
         <div class="hud-top">
           <div class="hud-pill">
             <span class="hud-pill-label">Movimento</span>
@@ -634,14 +781,16 @@
           </div>
         </div>
 
-        <!-- Barra de Nível Inferior -->
+        <div id="recBadge" class="rec-badge hidden">
+          REC • <span id="recSecondsLeft">10</span>s
+        </div>
+
         <div class="hud-bottom">
           <div class="bar-track">
             <div id="motionBar"></div>
           </div>
         </div>
 
-        <!-- Contagem Regressiva -->
         <div id="countdownOverlay" class="viewport-overlay hidden">
           <span class="countdown-title">Armando Sensor em</span>
           <div id="countdownNumber">5</div>
@@ -649,7 +798,6 @@
           <button id="btnCancelCountdown" class="btn btn-small">Cancelar</button>
         </div>
 
-        <!-- Erro / Permissão da Câmera -->
         <div id="cameraErrorOverlay" class="viewport-overlay hidden">
           <p id="cameraErrorText" style="font-size: 13px; color: #fb7185; font-weight: 600; margin: 0 0 12px 0;">
             Não foi possível acessar a câmera.
@@ -659,7 +807,6 @@
       </div>
     </section>
 
-    <!-- Painel de Controles -->
     <section class="col-right">
       <div class="card">
         <div class="control-group">
@@ -671,6 +818,17 @@
             <button type="button" class="timer-option-btn" data-seconds="0">Início Imediato</button>
             <button type="button" class="timer-option-btn" data-seconds="3">Timer 3s</button>
             <button type="button" class="timer-option-btn active" data-seconds="5">Timer 5s</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span class="control-label">Comportamento do Alarme</span>
+            <span id="alarmModeBadge" class="control-val">Contínuo</span>
+          </div>
+          <div class="mode-selector-group" role="group" aria-label="Modo de Disparo do Alarme">
+            <button type="button" class="mode-option-btn active" data-mode="continuous">Contínuo</button>
+            <button type="button" class="mode-option-btn" data-mode="while_moving">Só no Movimento</button>
           </div>
         </div>
 
@@ -733,17 +891,51 @@
     </section>
   </main>
 
+  <!-- Painel de Clipes Salvos -->
+  <div id="clipsPanel" class="clips-panel hidden" role="dialog" aria-label="Clipes Salvos">
+    <div class="clips-header">
+      <div>
+        <h2 style="margin: 0; font-size: 16px; color: #38bdf8;">Clipes Salvos (10s • Câmera Completa)</h2>
+        <p style="margin: 2px 0 0 0; font-size: 11px; color: #94a3b8;">Pasta: QAP_Total_Clips</p>
+      </div>
+      <button id="btnCloseClips" type="button" class="btn-secondary" style="width: auto; padding: 8px 14px;">Fechar</button>
+    </div>
+
+    <div id="clipPlayerBox" class="clip-player-box hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span id="clipPlayingTitle" style="font-size: 12px; font-weight: 700; color: #7dd3fc;"></span>
+      </div>
+      <video id="clipPlayerVideo" controls playsinline></video>
+    </div>
+
+    <div id="clipList" class="clip-list"></div>
+  </div>
+
+  <!-- Rodapé Pix -->
+  <div style="margin-top: 16px; padding: 10px; border-top: 1px solid #333; text-align: center; font-size: 13px; color: #ccc;">
+    <div>☕ Curtiu o app? <strong>Me pague um cafezinho!</strong></div>
+    <div style="margin-top: 6px;">
+      <span id="pix-key" style="user-select: all; color: #fff; font-weight: bold;">elysson.moura@gmail.com</span>
+      <button id="btnCopyPix" type="button"
+              style="margin-left: 8px; padding: 4px 10px; background: #2e7d32; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">
+        Copiar Pix
+      </button>
+    </div>
+  </div>
+
   <script>
-    // Estado global da aplicação
     const state = {
       currentFacingMode: 'environment',
       isMirrorView: false,
       stream: null,
       armDelaySeconds: 5,
+      alarmMode: 'continuous',
       isCountingDown: false,
       countdownTimer: null,
       isArmed: false,
       isAlarmTriggered: false,
+      isAlarmSoundPlaying: false,
+      noMotionTimeout: null,
       isTestingSound: false,
       sensitivity: 75,
       focusSizePct: 60,
@@ -752,10 +944,14 @@
       dragOffset: { x: 0, y: 0 },
       prevGrayFrame: null,
       consecutiveHits: 0,
-      wakeLock: null
+      wakeLock: null,
+      isRecordingClip: false,
+      mediaRecorder: null,
+      recCountdownInterval: null,
+      recStopTimeout: null,
+      savedClips: []
     };
 
-    // Estado suavizado para caixa de rastreamento sem flickering
     const trackSmooth = {
       active: false,
       x: 0,
@@ -780,6 +976,9 @@
     const btnCamRear = document.getElementById('btnCamRear');
     const btnCamFront = document.getElementById('btnCamFront');
 
+    const recBadge = document.getElementById('recBadge');
+    const recSecondsLeft = document.getElementById('recSecondsLeft');
+
     const countdownOverlay = document.getElementById('countdownOverlay');
     const countdownNumber = document.getElementById('countdownNumber');
     const cameraErrorOverlay = document.getElementById('cameraErrorOverlay');
@@ -791,6 +990,8 @@
     const btnRetryCam = document.getElementById('btnRetryCam');
     const timerOptionBtns = document.querySelectorAll('.timer-option-btn');
     const timerSelectedBadge = document.getElementById('timerSelectedBadge');
+    const modeOptionBtns = document.querySelectorAll('.mode-option-btn');
+    const alarmModeBadge = document.getElementById('alarmModeBadge');
 
     const sensitivitySlider = document.getElementById('sensitivitySlider');
     const sensitivityValue = document.getElementById('sensitivityValue');
@@ -802,7 +1003,326 @@
     const btnTestSound = document.getElementById('btnTestSound');
     const btnTestSoundText = document.getElementById('btnTestSoundText');
 
-    // Sincroniza rótulos e estado visual dos botões de câmera
+    const btnOpenClips = document.getElementById('btnOpenClips');
+    const btnCloseClips = document.getElementById('btnCloseClips');
+    const clipsPanel = document.getElementById('clipsPanel');
+    const clipsCountBadge = document.getElementById('clipsCountBadge');
+    const clipList = document.getElementById('clipList');
+    const clipPlayerBox = document.getElementById('clipPlayerBox');
+    const clipPlayingTitle = document.getElementById('clipPlayingTitle');
+    const clipPlayerVideo = document.getElementById('clipPlayerVideo');
+    const btnCopyPix = document.getElementById('btnCopyPix');
+
+    btnCopyPix.addEventListener('click', () => {
+      const pixText = 'elysson.moura@gmail.com';
+      const tempInput = document.createElement('input');
+      tempInput.value = pixText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+      } catch (_) {}
+      document.body.removeChild(tempInput);
+      btnCopyPix.innerText = 'Copiado!';
+      setTimeout(() => { btnCopyPix.innerText = 'Copiar Pix'; }, 2000);
+    });
+
+    // =========================================================
+    // ARMAZENAMENTO DE CLIPES (PASTA DO APP / INDEXEDDB)
+    // =========================================================
+    const CLIP_FOLDER_NAME = 'QAP_Total_Clips';
+    let dbInstance = null;
+
+    function openClipsDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open('QapTotalClipsDB', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('clips')) {
+            db.createObjectStore('clips', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function loadSavedClips() {
+      const db = await openClipsDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction('clips', 'readonly');
+        const store = tx.objectStore('clips');
+        const req = store.getAll();
+        req.onsuccess = () => {
+          state.savedClips = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+          renderClipsList();
+          resolve();
+        };
+        req.onerror = () => resolve();
+      });
+    }
+
+    async function saveClipRecord(blob, fileName, durationSec) {
+      const id = `clip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const record = {
+        id,
+        fileName,
+        folder: CLIP_FOLDER_NAME,
+        createdAt: Date.now(),
+        durationSec,
+        sizeBytes: blob.size,
+        blob
+      };
+
+      try {
+        const capFs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+        if (capFs && typeof capFs.writeFile === 'function') {
+          const base64Data = await blobToBase64(blob);
+          await capFs.writeFile({
+            path: `${CLIP_FOLDER_NAME}/${fileName}`,
+            data: base64Data,
+            directory: 'DATA',
+            recursive: true
+          });
+        }
+      } catch (_) {}
+
+      const db = await openClipsDB();
+      if (db) {
+        await new Promise((resolve) => {
+          const tx = db.transaction('clips', 'readwrite');
+          tx.objectStore('clips').put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      state.savedClips.unshift(record);
+      renderClipsList();
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || '');
+          resolve(res.includes(',') ? res.split(',')[1] : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function deleteClipRecord(id) {
+      const db = await openClipsDB();
+      if (db) {
+        await new Promise((resolve) => {
+          const tx = db.transaction('clips', 'readwrite');
+          tx.objectStore('clips').delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+      state.savedClips = state.savedClips.filter(c => c.id !== id);
+      if (clipPlayerVideo.dataset.activeClipId === id) {
+        clipPlayerVideo.pause();
+        clipPlayerVideo.removeAttribute('src');
+        clipPlayerBox.classList.add('hidden');
+      }
+      renderClipsList();
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function renderClipsList() {
+      clipsCountBadge.textContent = String(state.savedClips.length);
+      if (!state.savedClips.length) {
+        clipList.innerHTML = '<p style="font-size: 12px; color: #94a3b8; text-align: center; margin-top: 20px;">Nenhum clipe salvo ainda. Quando o sensor detectar movimento, um clipe de 10s da câmera será gravado automaticamente.</p>';
+        return;
+      }
+
+      clipList.innerHTML = '';
+      state.savedClips.forEach((clip) => {
+        const item = document.createElement('div');
+        item.className = 'clip-item';
+
+        const meta = document.createElement('div');
+        meta.className = 'clip-meta';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'clip-name';
+        nameEl.textContent = clip.fileName;
+
+        const subEl = document.createElement('span');
+        subEl.className = 'clip-sub';
+        const dt = new Date(clip.createdAt).toLocaleString('pt-BR');
+        subEl.textContent = `${dt} • ${clip.durationSec || 10}s • ${formatFileSize(clip.sizeBytes)}`;
+
+        meta.appendChild(nameEl);
+        meta.appendChild(subEl);
+
+        const actions = document.createElement('div');
+        actions.className = 'clip-actions';
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'clip-btn-play';
+        playBtn.textContent = 'Assistir';
+        playBtn.addEventListener('click', () => {
+          const url = URL.createObjectURL(clip.blob);
+          clipPlayerBox.classList.remove('hidden');
+          clipPlayingTitle.textContent = clip.fileName;
+          clipPlayerVideo.dataset.activeClipId = clip.id;
+          clipPlayerVideo.src = url;
+          clipPlayerVideo.play().catch(() => {});
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'clip-btn-del';
+        delBtn.textContent = 'Excluir';
+        delBtn.addEventListener('click', () => deleteClipRecord(clip.id));
+
+        actions.appendChild(playBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(meta);
+        item.appendChild(actions);
+        clipList.appendChild(item);
+      });
+    }
+
+    btnOpenClips.addEventListener('click', () => {
+      renderClipsList();
+      clipsPanel.classList.remove('hidden');
+    });
+
+    btnCloseClips.addEventListener('click', () => {
+      clipPlayerVideo.pause();
+      clipsPanel.classList.add('hidden');
+    });
+
+    // =========================================================
+    // GRAVADOR DE CLIPE DE 10 SEGUNDOS DA IMAGEM COMPLETA
+    // =========================================================
+    const fullRecCanvas = document.createElement('canvas');
+    fullRecCanvas.width = 640;
+    fullRecCanvas.height = 480;
+    const fullRecCtx = fullRecCanvas.getContext('2d');
+
+    function drawFullFrameToRecCanvas() {
+      if (!state.isRecordingClip) return;
+      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+
+        const targetW = Math.max(320, Math.min(854, vw));
+        const targetH = Math.max(240, Math.round(targetW * (vh / vw)));
+        if (fullRecCanvas.width !== targetW || fullRecCanvas.height !== targetH) {
+          fullRecCanvas.width = targetW;
+          fullRecCanvas.height = targetH;
+        }
+
+        fullRecCtx.save();
+        if (state.isMirrorView) {
+          fullRecCtx.translate(fullRecCanvas.width, 0);
+          fullRecCtx.scale(-1, 1);
+        }
+        fullRecCtx.drawImage(video, 0, 0, vw, vh, 0, 0, fullRecCanvas.width, fullRecCanvas.height);
+        fullRecCtx.restore();
+      }
+    }
+
+    function startFullTenSecondClip() {
+      if (state.isRecordingClip) return;
+      if (typeof MediaRecorder === 'undefined' || typeof fullRecCanvas.captureStream !== 'function') return;
+
+      try {
+        const recStream = fullRecCanvas.captureStream(10);
+        const mimeCandidates = [
+          'video/webm;codecs=vp8',
+          'video/webm',
+          'video/mp4'
+        ];
+        let chosenMime = '';
+        for (const m of mimeCandidates) {
+          if (MediaRecorder.isTypeSupported(m)) {
+            chosenMime = m;
+            break;
+          }
+        }
+
+        const recorder = chosenMime
+          ? new MediaRecorder(recStream, { mimeType: chosenMime })
+          : new MediaRecorder(recStream);
+
+        const chunks = [];
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            chunks.push(ev.data);
+          }
+        };
+
+        recorder.onstop = async () => {
+          clearInterval(state.recCountdownInterval);
+          clearTimeout(state.recStopTimeout);
+          state.recCountdownInterval = null;
+          state.recStopTimeout = null;
+          state.isRecordingClip = false;
+          state.mediaRecorder = null;
+          recBadge.classList.add('hidden');
+
+          if (chunks.length > 0) {
+            const finalMime = chosenMime || recorder.mimeType || 'video/webm';
+            const ext = finalMime.includes('mp4') ? 'mp4' : 'webm';
+            const blob = new Blob(chunks, { type: finalMime });
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const fileName = `QAP_CLIP_${stamp}.${ext}`;
+            await saveClipRecord(blob, fileName, 10);
+          }
+        };
+
+        state.isRecordingClip = true;
+        state.mediaRecorder = recorder;
+        let left = 10;
+        recSecondsLeft.textContent = String(left);
+        recBadge.classList.remove('hidden');
+
+        recorder.start(1000);
+
+        state.recCountdownInterval = setInterval(() => {
+          left--;
+          if (left > 0) {
+            recSecondsLeft.textContent = String(left);
+          }
+        }, 1000);
+
+        state.recStopTimeout = setTimeout(() => {
+          if (recorder && recorder.state !== 'inactive') {
+            try { recorder.stop(); } catch (_) {}
+          }
+        }, 10000);
+      } catch (_) {
+        state.isRecordingClip = false;
+        recBadge.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // CÂMERA E INTERFACE
+    // =========================================================
     function syncCameraUiLabel() {
       const isFront = state.currentFacingMode === 'user';
       const text = isFront ? 'Frontal' : 'Traseira Principal';
@@ -812,7 +1332,6 @@
       btnCamFront.classList.toggle('active', isFront);
     }
 
-    // Seleciona a lente traseira principal (filtrando lentes auxiliares) ou frontal
     async function findPreferredDeviceId(facing) {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
@@ -848,7 +1367,6 @@
       }
     }
 
-    // Ajusta a resolução interna do canvas ao tamanho do visor
     function syncCanvasResolution() {
       const rect = viewport.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
@@ -872,10 +1390,11 @@
     window.addEventListener('orientationchange', () => setTimeout(syncCanvasResolution, 150));
 
     // =========================================================
-    // MOTOR DE ÁUDIO WEB AUDIO API (10 ALARMES + DESBLOQUEIO ANDROID)
+    // MOTOR DE ÁUDIO WEB AUDIO API (SEM TRAVAMENTO)
     // =========================================================
     let audioCtx = null;
-    let alarmInterval = null;
+    let alarmTimerId = null;
+    let alarmSessionToken = 0;
     let activeNodes = [];
     let keepAliveOsc = null;
 
@@ -888,10 +1407,8 @@
           }
         }
         if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
+          audioCtx.resume().catch(() => {});
         }
-        // Toca um pulso silencioso e mantém um oscilador de ganho zero ativo para impedir
-        // que a WebView do Android suspenda o AudioContext antes do disparo automático
         if (audioCtx && !keepAliveOsc) {
           const buffer = audioCtx.createBuffer(1, 1, 22050);
           const source = audioCtx.createBufferSource();
@@ -911,28 +1428,33 @@
       } catch (_) {}
     }
 
-    // Desbloqueia o AudioContext no primeiro toque/clique em qualquer lugar da tela
     ['touchstart', 'pointerdown', 'click'].forEach((evt) => {
-      window.addEventListener(evt, () => initAudioContext(), { passive: true });
+      window.addEventListener(evt, () => {
+        if (!audioCtx || audioCtx.state === 'suspended') {
+          initAudioContext();
+        }
+      }, { passive: true });
     });
 
     function stopAlarmSound() {
-      if (alarmInterval) {
-        clearInterval(alarmInterval);
-        alarmInterval = null;
+      alarmSessionToken++;
+      if (alarmTimerId) {
+        clearTimeout(alarmTimerId);
+        alarmTimerId = null;
       }
       activeNodes.forEach(node => {
         try { node.stop(); } catch (_) {}
         try { node.disconnect(); } catch (_) {}
       });
       activeNodes = [];
+      state.isAlarmSoundPlaying = false;
     }
 
     function playBeepTick(freq = 880, duration = 0.12) {
       initAudioContext();
       if (!audioCtx) return;
       try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -947,6 +1469,7 @@
     }
 
     function startAlarmSound(presetIndex) {
+      if (state.isAlarmSoundPlaying && !state.isTestingSound) return;
       stopAlarmSound();
       initAudioContext();
       if (!audioCtx) return;
@@ -955,17 +1478,11 @@
         audioCtx.resume().catch(() => {});
       }
 
-      const compressor = audioCtx.createDynamicsCompressor();
-      compressor.threshold.setValueAtTime(-6, audioCtx.currentTime);
-      compressor.knee.setValueAtTime(10, audioCtx.currentTime);
-      compressor.ratio.setValueAtTime(12, audioCtx.currentTime);
-      compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
-      compressor.release.setValueAtTime(0.15, audioCtx.currentTime);
-
+      const token = ++alarmSessionToken;
       const masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-      compressor.connect(masterGain);
+      masterGain.gain.setValueAtTime(0.92, audioCtx.currentTime);
       masterGain.connect(audioCtx.destination);
+      activeNodes.push(masterGain);
 
       const idx = parseInt(presetIndex, 10);
 
@@ -973,114 +1490,103 @@
         const osc = audioCtx.createOscillator();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        osc.connect(compressor);
+        osc.connect(masterGain);
         osc.start();
         activeNodes.push(osc);
         return osc;
       };
 
+      const scheduleLoop = (stepMs, fn) => {
+        let stepCount = 0;
+        const tick = () => {
+          if (token !== alarmSessionToken || !audioCtx) return;
+          try {
+            fn(stepCount++, audioCtx.currentTime);
+          } catch (_) {}
+          alarmTimerId = setTimeout(tick, stepMs);
+        };
+        tick();
+      };
+
       if (idx === 0) {
         const osc = createOsc('sawtooth', 780);
-        let high = false;
-        alarmInterval = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          high = !high;
-          osc.frequency.setValueAtTime(high ? 1180 : 760, audioCtx.currentTime);
-        }, 280);
+        scheduleLoop(280, (step, now) => {
+          osc.frequency.setValueAtTime(step % 2 === 0 ? 1180 : 760, now);
+        });
       } else if (idx === 1) {
         const osc = createOsc('sawtooth', 420);
-        const sweep = () => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          const now = audioCtx.currentTime;
+        scheduleLoop(2250, (_, now) => {
           osc.frequency.cancelScheduledValues(now);
           osc.frequency.setValueAtTime(380, now);
           osc.frequency.linearRampToValueAtTime(1350, now + 1.1);
           osc.frequency.linearRampToValueAtTime(380, now + 2.2);
-        };
-        sweep();
-        alarmInterval = setInterval(sweep, 2250);
+        });
       } else if (idx === 2) {
         const osc1 = createOsc('sawtooth', 185);
         const osc2 = createOsc('square', 233);
-        let on = true;
-        alarmInterval = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          on = !on;
-          masterGain.gain.setValueAtTime(on ? 1.0 : 0.0, audioCtx.currentTime);
-          osc1.frequency.setValueAtTime(185, audioCtx.currentTime);
-          osc2.frequency.setValueAtTime(233, audioCtx.currentTime);
-        }, 450);
+        scheduleLoop(450, (step, now) => {
+          const on = step % 2 === 0;
+          masterGain.gain.setValueAtTime(on ? 0.92 : 0.0001, now);
+          osc1.frequency.setValueAtTime(185, now);
+          osc2.frequency.setValueAtTime(233, now);
+        });
       } else if (idx === 3) {
         const osc = createOsc('square', 1950);
-        let step = 0;
-        alarmInterval = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          step = (step + 1) % 4;
-          const active = step < 3;
-          masterGain.gain.setValueAtTime(active ? 1.0 : 0.0, audioCtx.currentTime);
-          osc.frequency.setValueAtTime(step === 2 ? 2300 : 1950, audioCtx.currentTime);
-        }, 120);
+        scheduleLoop(130, (step, now) => {
+          const phase = step % 4;
+          const active = phase < 3;
+          masterGain.gain.setValueAtTime(active ? 0.92 : 0.0001, now);
+          osc.frequency.setValueAtTime(phase === 2 ? 2300 : 1950, now);
+        });
       } else if (idx === 4) {
         const osc = createOsc('triangle', 600);
         const osc2 = createOsc('sawtooth', 605);
-        let up = true;
-        alarmInterval = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          const now = audioCtx.currentTime;
+        scheduleLoop(600, (step, now) => {
+          const up = step % 2 === 0;
+          osc.frequency.cancelScheduledValues(now);
+          osc2.frequency.cancelScheduledValues(now);
+          osc.frequency.setValueAtTime(up ? 580 : 1450, now);
+          osc2.frequency.setValueAtTime(up ? 585 : 1458, now);
           osc.frequency.linearRampToValueAtTime(up ? 1450 : 580, now + 0.55);
           osc2.frequency.linearRampToValueAtTime(up ? 1458 : 585, now + 0.55);
-          up = !up;
-        }, 580);
+        });
       } else if (idx === 5) {
         const osc = createOsc('square', 2850);
-        let toggle = false;
-        alarmInterval = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          toggle = !toggle;
-          osc.frequency.setValueAtTime(toggle ? 3200 : 2650, audioCtx.currentTime);
-        }, 90);
+        scheduleLoop(110, (step, now) => {
+          osc.frequency.setValueAtTime(step % 2 === 0 ? 3200 : 2650, now);
+        });
       } else if (idx === 6) {
         const osc = createOsc('sine', 1450);
-        const triggerPing = () => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          const now = audioCtx.currentTime;
+        scheduleLoop(380, (_, now) => {
           masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(1.0, now);
+          masterGain.gain.setValueAtTime(0.92, now);
           masterGain.gain.exponentialRampToValueAtTime(0.02, now + 0.32);
+          osc.frequency.cancelScheduledValues(now);
           osc.frequency.setValueAtTime(1550, now);
           osc.frequency.exponentialRampToValueAtTime(1150, now + 0.32);
-        };
-        triggerPing();
-        alarmInterval = setInterval(triggerPing, 360);
+        });
       } else if (idx === 7) {
         const osc = createOsc('sawtooth', 980);
-        let phase = 0;
-        alarmInterval = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          phase = (phase + 1) % 3;
-          const freqs = [980, 1480, 740];
-          osc.frequency.setValueAtTime(freqs[phase], audioCtx.currentTime);
-        }, 140);
+        const freqs = [980, 1480, 740];
+        scheduleLoop(150, (step, now) => {
+          osc.frequency.setValueAtTime(freqs[step % 3], now);
+        });
       } else if (idx === 8) {
         const osc = createOsc('square', 880);
-        let high = false;
-        alarmInterval = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          high = !high;
-          osc.frequency.setValueAtTime(high ? 1320 : 880, audioCtx.currentTime);
-        }, 170);
+        scheduleLoop(180, (step, now) => {
+          osc.frequency.setValueAtTime(step % 2 === 0 ? 1320 : 880, now);
+        });
       } else {
         const osc1 = createOsc('sawtooth', 900);
         const osc2 = createOsc('square', 1800);
-        let tick = 0;
-        alarmInterval = setInterval(() => {
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-          tick++;
-          const f1 = 750 + ((tick * 370) % 1600);
-          osc1.frequency.setValueAtTime(f1, audioCtx.currentTime);
-          osc2.frequency.setValueAtTime(f1 * 1.5, audioCtx.currentTime);
-        }, 75);
+        scheduleLoop(100, (step, now) => {
+          const f1 = 750 + ((step * 370) % 1600);
+          osc1.frequency.setValueAtTime(f1, now);
+          osc2.frequency.setValueAtTime(f1 * 1.5, now);
+        });
       }
+
+      state.isAlarmSoundPlaying = true;
     }
 
     btnTestSound.addEventListener('click', () => {
@@ -1105,13 +1611,14 @@
     }
 
     alarmSelect.addEventListener('change', () => {
-      if (state.isTestingSound || state.isAlarmTriggered) {
+      if (state.isTestingSound || (state.isAlarmTriggered && state.isAlarmSoundPlaying)) {
+        state.isAlarmSoundPlaying = false;
         startAlarmSound(alarmSelect.value);
       }
     });
 
     // =========================================================
-    // INICIALIZAÇÃO E ALTERNÂNCIA DE CÂMERA
+    // CÂMERA E DETECÇÃO DE MOVIMENTO
     // =========================================================
     async function startCamera(preferredFacing = null) {
       cameraErrorOverlay.classList.add('hidden');
@@ -1185,9 +1692,6 @@
       startCamera(state.currentFacingMode);
     });
 
-    // =========================================================
-    // PROCESSAMENTO DE VÍDEO E RASTREAMENTO ULTRA-RESPONSIVO
-    // =========================================================
     const procCanvas = document.createElement('canvas');
     const procW = 160;
     const procH = 120;
@@ -1196,6 +1700,59 @@
     const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
 
     let smoothMotionPct = 0;
+
+    function handleMotionWhileArmed(isMoving) {
+      if (!state.isArmed) return;
+
+      if (state.alarmMode === 'continuous') {
+        if (isMoving) {
+          state.consecutiveHits = 1;
+          triggerAlarm();
+          startFullTenSecondClip();
+        } else {
+          state.consecutiveHits = 0;
+        }
+        return;
+      }
+
+      if (isMoving) {
+        if (state.noMotionTimeout) {
+          clearTimeout(state.noMotionTimeout);
+          state.noMotionTimeout = null;
+        }
+        if (!state.isAlarmTriggered) {
+          state.isAlarmTriggered = true;
+          const now = new Date();
+          statusDot.className = 'status-dot rose';
+          statusSubtitle.textContent = `MOVIMENTO DETECTADO (${now.toLocaleTimeString('pt-BR')})`;
+          btnArmToggle.classList.remove('counting');
+          btnArmToggle.classList.add('armed', 'alarm-active');
+          btnArmText.textContent = 'Desativar Sensor';
+          if (navigator.vibrate) {
+            navigator.vibrate([300, 120, 300]);
+          }
+        }
+        if (!state.isAlarmSoundPlaying && !state.isTestingSound) {
+          startAlarmSound(alarmSelect.value);
+        }
+        startFullTenSecondClip();
+      } else if (state.isAlarmTriggered && !state.noMotionTimeout) {
+        state.noMotionTimeout = setTimeout(() => {
+          state.noMotionTimeout = null;
+          state.isAlarmTriggered = false;
+          if (!state.isTestingSound) {
+            stopAlarmSound();
+          }
+          if (state.isArmed) {
+            statusDot.className = 'status-dot emerald';
+            statusSubtitle.textContent = 'SENSOR ARMADO • VIGILÂNCIA ATIVA';
+            btnArmToggle.classList.remove('alarm-active');
+            btnArmToggle.classList.add('armed');
+            btnArmText.textContent = 'Desativar Sensor';
+          }
+        }, 450);
+      }
+    }
 
     function processFrameLoop() {
       try {
@@ -1233,6 +1790,8 @@
             ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cw, ch);
             ctx.restore();
 
+            drawFullFrameToRecCanvas();
+
             procCtx.save();
             if (state.isMirrorView) {
               procCtx.translate(procW, 0);
@@ -1253,7 +1812,6 @@
             const rx2 = Math.floor((state.roi.x + state.roi.w) * procW);
             const ry2 = Math.floor((state.roi.y + state.roi.h) * procH);
 
-            // Curva ultra-responsiva: pixelDiffThreshold entre 4 (sens. 98%) e 28 (sens. 10%)
             const sensNorm = Math.max(0, Math.min(1, (state.sensitivity - 10) / 88));
             const pixelDiffThreshold = Math.max(4, Math.min(28, Math.round(28 - sensNorm * 24)));
 
@@ -1284,7 +1842,6 @@
 
             state.prevGrayFrame = currentGray;
 
-            // Amplificação proporcional à sensibilidade
             const gainMultiplier = 750 + (sensNorm * 1650);
             const rawMotionRatio = Math.min(100, (changedPixels / totalRoiPixels) * gainMultiplier);
             smoothMotionPct = smoothMotionPct * 0.25 + rawMotionRatio * 0.75;
@@ -1293,7 +1850,6 @@
             motionReadout.textContent = `${motionRatio}%`;
             motionBar.style.width = `${motionRatio}%`;
 
-            // Limiar de disparo entre 2% (sens. alta) e 20% (sens. baixa), com 1 a 3 pixels alterados
             const triggerThreshold = Math.max(2, Math.min(20, Math.round(20 - sensNorm * 18)));
             const minChangedPixels = state.sensitivity >= 65 ? 1 : (state.sensitivity >= 35 ? 2 : 3);
             const isMoving = motionRatio >= triggerThreshold && changedPixels >= minChangedPixels;
@@ -1375,7 +1931,6 @@
               ctx.restore();
             }
 
-            // Desenho da Área de Foco (ROI)
             const boxX = state.roi.x * cw;
             const boxY = state.roi.y * ch;
             const boxW = state.roi.w * cw;
@@ -1404,15 +1959,7 @@
             ctx.moveTo(boxX + boxW - cLen, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH - cLen);
             ctx.stroke();
 
-            // Disparo imediato no primeiro hit (sem atraso multi-frame) quando armado
-            if (state.isArmed && !state.isAlarmTriggered) {
-              if (isMoving) {
-                state.consecutiveHits = 1;
-                triggerAlarm();
-              } else {
-                state.consecutiveHits = 0;
-              }
-            }
+            handleMotionWhileArmed(isMoving);
           }
         }
       } catch (_) {}
@@ -1539,6 +2086,17 @@
       });
     });
 
+    modeOptionBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        initAudioContext();
+        const mode = btn.getAttribute('data-mode');
+        state.alarmMode = mode;
+        modeOptionBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        alarmModeBadge.textContent = mode === 'while_moving' ? 'Só no Movimento' : 'Contínuo';
+      });
+    });
+
     btnArmToggle.addEventListener('click', () => {
       initAudioContext();
       if (state.isTestingSound) stopSoundTest();
@@ -1624,6 +2182,10 @@
         clearInterval(state.countdownTimer);
         state.countdownTimer = null;
       }
+      if (state.noMotionTimeout) {
+        clearTimeout(state.noMotionTimeout);
+        state.noMotionTimeout = null;
+      }
       state.isCountingDown = false;
       state.isArmed = false;
       state.isAlarmTriggered = false;
@@ -1642,6 +2204,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      loadSavedClips();
       syncCameraUiLabel();
       syncCanvasResolution();
       setTimeout(() => startCamera('environment'), 300);
@@ -1649,14 +2212,4 @@
     });
   </script>
 </body>
-  <div style="margin-top: 16px; padding: 10px; border-top: 1px solid #333; text-align: center; font-size: 13px; color: #ccc;">
-  <div>☕ Curtiu o app? <strong>Me pague um cafezinho!</strong></div>
-  <div style="margin-top: 6px;">
-    <span id="pix-key" style="user-select: all; color: #fff; font-weight: bold;">elysson.moura@gmail.com</span>
-    <button onclick="navigator.clipboard.writeText('elysson.moura@gmail.com'); this.innerText='Copiado!'; setTimeout(()=>this.innerText='Copiar Pix', 2000);" 
-            style="margin-left: 8px; padding: 4px 10px; background: #2e7d32; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">
-      Copiar Pix
-    </button>
-  </div>
-</div>
 </html>
