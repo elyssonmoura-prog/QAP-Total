@@ -12,7 +12,7 @@ A ideia nasceu para dar utilidade prática a um aparelho encostado quando você 
 * Permite ajustar a sensibilidade e arrastar a área de foco para ignorar cantos irrelevantes
 * Conta com início imediato ou contagem de 3 e 5 segundos para você sair do quadro antes de armar
 * Oferece dois comportamentos de alarme: **Contínuo** (dispara e mantém até você silenciar) ou **Só no Movimento** (toca enquanto há movimento e silencia automaticamente quando a cena para)
-* Toca 10 tipos de sirene e alertas sonoros no próprio aparelho com áudio fluido sem travamentos assim que o movimento passa do limite
+* Toca 10 tipos de sirene e alertas sonoros no próprio aparelho ou nos fones bluetooth com áudio fluido sem travamentos assim que o movimento passa do limite
 * Grava automaticamente clipes de **10 segundos** da imagem completa ao detectar movimento, salvando no armazenamento local do app (`QAP_Total_Clips`)
 * Inclui a tela **Clipes** no topo para listar, assistir diretamente no app e excluir os vídeos gravados
 
